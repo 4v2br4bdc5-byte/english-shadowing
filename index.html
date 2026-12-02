@@ -3,145 +3,745 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>身体部位英语跟读</title>
+<title>雪天出门保暖穿搭 · 英语跟读</title>
 <style>
-* {box-sizing: border-box; margin: 0; padding: 0;}
-body {padding: 30px; font-family: "Microsoft Yahei", sans-serif; background: #f8f9fa;}
-h2 {text-align: center; color: #222; margin-bottom: 30px;}
-.sentence-box {background: #fff; padding: 16px; border-radius: 10px; margin: 12px 0; box-shadow: 0 2px 8px #00000010;}
-.en-text {font-size: 18px; line-height: 2; margin-bottom: 8px;}
-.word {cursor: pointer; color: #007bff; border-bottom: 1px dashed #88bbff; transition: all 0.2s;}
-.word:hover {color: #0056b3; background: #f0f7ff;}
-.cn-text {color: #666; font-size: 15px; margin-bottom:10px;}
-.play-btn {padding:4px 10px; cursor:pointer; background:#2288dd; color:#fff; border:none; border-radius:6px;}
-/* 词典弹窗 */
-#dictTip {
-  position: fixed;
-  top: 30px;
-  left: 30px;
-  background: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px #00000020;
-  z-index: 9999;
-  display: none;
-  min-width: 260px;
-}
-.tip-close {
-  float: right;
-  cursor: pointer;
-  font-size: 20px;
-  color: #999;
-  margin-top: -8px;
-}
-.tip-word {font-size: 22px; font-weight: bold; color: #222;}
-.tip-ph {color: #666; margin: 6px 0;}
-.tip-mean {color: #333; line-height: 1.6;}
+  :root{
+    --ink:#1f2a37;
+    --ink-soft:#5b6b7c;
+    --hl:rgba(120,190,170,.28);
+    --card:rgba(255,255,255,.86);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:#dfeaf5;
+    min-height:100vh;
+    padding:0 0 96px;
+  }
+  /* ===== 两张背景图，自动缓慢切换 ===== */
+  .bg{position:fixed;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;transition:opacity 2.5s ease;z-index:-2;}
+  .bg1{opacity:1;}
+  .bg2{opacity:0;}
+  .bg2.on{opacity:1;}
+  .veil{position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.62) 34%,rgba(255,255,255,.80) 70%,rgba(255,255,255,.90) 100%);}
+
+  header{
+    position:sticky;top:0;z-index:20;
+    padding:14px 16px 12px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.72));
+    border-bottom:1px solid rgba(31,42,55,.08);
+  }
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:.4px;font-weight:700;}
+  .sub{font-size:12.5px;color:var(--ink-soft);margin:0;}
+  .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+  #btnArticle{margin-left:auto;}
+  .tool{
+    font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(31,42,55,.14);
+    background:rgba(255,255,255,.9);color:var(--ink);cursor:pointer;
+  }
+  .tool.off{opacity:.55;}
+  .tool.on{background:#1f2a37;color:#fff;border-color:#1f2a37;}
+  .tool.primary{background:#2e9c7c;color:#fff;border-color:#2e9c7c;font-weight:600;}
+  .card.playing{border-color:rgba(46,156,124,.85);box-shadow:0 0 0 2px rgba(46,156,124,.22),0 12px 30px -14px rgba(31,42,55,.5);}
+
+  main{padding:14px 13px 0;max-width:760px;margin:0 auto;}
+  .card{
+    position:relative;background:var(--card);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:15px;padding:12px 13px 10px;margin:0 0 10px;
+    box-shadow:0 10px 26px -14px rgba(31,42,55,.45),0 2px 6px rgba(31,42,55,.05);
+  }
+  .num{font-size:10.5px;color:var(--ink-soft);font-weight:700;letter-spacing:.5px;opacity:.75;}
+  .en{font-size:14px;line-height:1.52;margin:5px 0 5px;font-weight:600;letter-spacing:.1px;}
+  .en .w{border-radius:5px;padding:0 1px;cursor:pointer;}
+  .en .w:active{background:rgba(120,190,170,.35);}
+  .en .hl{background:var(--hl);border-radius:6px;padding:0 4px;margin:0 1px;cursor:pointer;}
+  .en .hl:active{background:rgba(120,190,170,.5);}
+  .cn{font-size:12px;line-height:1.55;color:var(--ink-soft);margin:0 0 6px;}
+  .cn.hidden{display:none;}
+  .play{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;
+    padding:4px 10px;border-radius:999px;border:1px solid rgba(31,42,55,.14);
+    background:rgba(255,255,255,.95);cursor:pointer;color:var(--ink);
+  }
+  .play:active{transform:scale(.96);}
+
+  /* 释义浮层 */
+  #tip{
+    position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(18px);
+    z-index:40;max-width:88vw;padding:12px 16px;border-radius:16px;
+    background:rgba(31,42,55,.94);color:#fff;font-size:14px;line-height:1.5;
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+    box-shadow:0 14px 34px -12px rgba(0,0,0,.5);
+  }
+  #tip.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #tip b{display:block;font-size:15px;margin-bottom:3px;color:#d7f5e9;}
+  #pill{
+    position:fixed;right:12px;bottom:14px;z-index:45;
+    display:flex;align-items:center;gap:7px;
+    padding:6px 8px 6px 11px;border-radius:11px;
+    background:rgba(74,74,74,.82);color:#fff;
+    font-size:11.5px;line-height:1;letter-spacing:.2px;
+    box-shadow:0 4px 14px -6px rgba(0,0,0,.5);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  #pill b{font-weight:600;}
+  #pill .x{font-size:12px;opacity:.8;padding:2px 3px;margin-left:1px;cursor:pointer;border-radius:6px;}
+  #pill .x:active{background:rgba(255,255,255,.18);}
+  #pill.hide{display:none;}
+  .toprow{display:flex;align-items:center;gap:8px;margin:3px 0 0;}
+  .sub{flex:1;min-width:0;font-size:12px;color:var(--ink-soft);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cnt{flex:none;font-size:10.5px;color:var(--ink-soft);opacity:.55;font-variant-numeric:tabular-nums;letter-spacing:.3px;}
+  .themebtn{
+    flex:none;width:26px;height:26px;border-radius:50%;padding:0;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-family:inherit;cursor:pointer;
+    border:1px solid rgba(31,42,55,.16);background:rgba(255,255,255,.92);color:#3c4d5c;
+    margin-left:2px;
+  }
+  .themebtn:active{transform:scale(.94);}
+  .artbar{display:flex;align-items:center;gap:9px;margin-top:10px;}
+  .artbar span{font-size:12px;color:var(--ink-soft);white-space:nowrap;flex:none;}
+  #artSel{
+    flex:1;min-width:0;font-size:13px;padding:9px 30px 9px 12px;border-radius:12px;
+    border:1px solid rgba(31,42,55,.16);background:rgba(255,255,255,.95);color:var(--ink);
+    appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#4a5f66 50%),linear-gradient(135deg,#4a5f66 50%,transparent 50%);
+    background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    text-overflow:ellipsis;
+  }
+  .tool.sel{
+    appearance:none;-webkit-appearance:none;padding-right:26px;max-width:44vw;
+    background-image:linear-gradient(45deg,transparent 50%,#4a5f66 50%),linear-gradient(135deg,#4a5f66 50%,transparent 50%);
+    background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    white-space:nowrap;text-overflow:ellipsis;
+  }
+  /* 查词卡 */
+  #dict{
+    position:fixed;left:50%;bottom:14px;transform:translateX(-50%) translateY(22px);
+    z-index:60;width:min(93vw,470px);max-height:62vh;overflow:auto;padding:14px 16px 12px;border-radius:18px;
+    background:rgba(255,255,255,.975);border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 18px 44px -16px rgba(20,30,40,.55);
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+  }
+  #dict.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0);}
+  #dict .dw{font-size:22px;font-weight:800;letter-spacing:.4px;padding-right:78px;line-height:1.35;}
+  #dict .dm{font-size:15px;font-weight:700;color:#1b3a33;margin-top:7px;line-height:1.55;}
+  #dict .de{font-size:12.8px;color:#4d6470;margin-top:5px;line-height:1.6;}
+  #dict .de em{font-style:normal;color:#8a9aa1;margin-right:4px;font-size:11.5px;}
+  #dict .dp{font-size:13px;color:#7a8d95;margin-top:2px;letter-spacing:.3px;}
+  #dict .dc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  #dict .chip{
+    font-size:12.5px;padding:4px 10px;border-radius:999px;background:#eaf3f0;
+    border:1px solid rgba(31,42,55,.1);color:#22413a;cursor:pointer;
+  }
+  #dict .chip:active{transform:scale(.96);}
+  #dict .dr{font-size:12.5px;color:#5b6f78;margin-top:8px;line-height:1.6;border-top:1px dashed rgba(31,42,55,.14);padding-top:7px;}
+  #dict .dr i{font-style:normal;color:#8a9aa1;margin-right:4px;}
+  #dict .dbtns{position:absolute;right:12px;top:12px;display:flex;gap:6px;}
+  #dict .dbtn{
+    width:32px;height:32px;border-radius:50%;border:1px solid rgba(31,42,55,.13);
+    background:#f4f8f7;color:#26413a;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  #dict .dbtn:active{transform:scale(.94);}
+  /* 全文文章视图 */
+  #article{
+    position:fixed;inset:0;z-index:80;background:#faf8f3;
+    opacity:0;pointer-events:none;transition:opacity .22s ease;overflow:auto;
+  }
+  #article.show{opacity:1;pointer-events:auto;}
+  #article .awrap{max-width:720px;margin:0 auto;padding:34px 22px 60px;}
+  #article .ahead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;}
+  #article h2{font-size:21px;font-weight:800;line-height:1.4;color:#1d2b26;margin:0;}
+  #article .abtns{display:flex;gap:8px;flex-shrink:0;}
+  #article .abtn{
+    font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid rgba(31,42,55,.16);
+    background:#fff;color:#26413a;cursor:pointer;
+  }
+  #article .abtn:active{transform:scale(.96);}
+  #article #aBody{font-size:14px;line-height:1.85;color:#22302b;letter-spacing:.1px;}
+  #article #aBody p{margin:0 0 13px;text-indent:2em;}
+  #article #aBody::first-letter{font-size:1.1em;}
+  footer{max-width:760px;margin:6px auto 0;padding:0 16px;font-size:11.5px;color:var(--ink-soft);text-align:center;}
+  /* ===== 深色主题（参考图配色）===== */
+  body.dark{background:#0b1220;color:#e6edf6;}
+  body.dark .bg,body.dark .veil{display:none;}
+  body.dark header{background:rgba(11,18,32,.97);border-bottom-color:rgba(255,255,255,.08);}
+  body.dark h1{color:#eef4fb;}
+  body.dark .sub{color:#8fa3ba;}
+  body.dark .cnt{color:#8fa3ba;opacity:.6;}
+  body.dark .dot[data-theme="light"]{box-shadow:0 0 0 1px rgba(255,255,255,.35) inset;}
+  body.dark .dot[data-theme="dark"]{box-shadow:0 0 0 1px rgba(255,255,255,.45) inset;}
+  body.dark .dot.on{outline-color:#3fc49b;}
+  body.dark .tool{background:#16202e;border-color:rgba(255,255,255,.13);color:#dde6f1;}
+  body.dark .tool.on{background:#2e9c7c;border-color:#2e9c7c;color:#fff;}
+  body.dark .tool.primary{background:#2e9c7c;border-color:#2e9c7c;color:#fff;}
+  body.dark .card{background:#121b29;border-color:rgba(255,255,255,.07);
+    box-shadow:0 8px 20px -14px rgba(0,0,0,.7);}
+  body.dark .card.playing{border-color:rgba(63,196,155,.7);box-shadow:0 0 0 2px rgba(63,196,155,.16);}
+  body.dark .num{color:#7f93aa;}
+  body.dark .en{color:#eef4fb;}
+  body.dark .en .hl{background:rgba(126,216,208,.22);color:#9ff0e4;}
+  body.dark .en .w:active{background:rgba(126,216,208,.22);}
+  body.dark .cn{color:#8799ae;}
+  body.dark .play{background:#1b2635;border-color:rgba(255,255,255,.13);color:#dde6f1;}
+  body.dark #artSel{background:#16202e;border-color:rgba(255,255,255,.13);color:#dde6f1;}
+  body.dark .artbar span{color:#8fa3ba;}
+  body.dark footer{color:#7a8ca1;}
+  body.dark #pill{background:rgba(255,255,255,.15);color:#eef4fb;}
+  body.dark #dict{background:rgba(18,27,41,.985);border-color:rgba(255,255,255,.1);box-shadow:0 18px 44px -16px rgba(0,0,0,.75);}
+  body.dark #dict .dw{color:#eef4fb;}
+  body.dark #dict .dm{color:#bfe9dd;}
+  body.dark #dict .de,body.dark #dict .dp,body.dark #dict .dr{color:#8fa3ba;}
+  body.dark #dict .dr{border-top-color:rgba(255,255,255,.12);}
+  body.dark #dict .chip{background:#1d2a3c;border-color:rgba(255,255,255,.12);color:#bfe9dd;}
+  body.dark #dict .dbtn{background:#1d2a3c;border-color:rgba(255,255,255,.12);color:#dde6f1;}
+  body.dark #article{background:#0b1220;}
+  body.dark #article .awrap{background:#0b1220;}
+  body.dark #article h2{color:#eef4fb;}
+  body.dark #article #aBody{color:#d7e3f0;}
+  body.dark #article #aBody p{color:#d7e3f0;}
+  body.dark #article .abtn{background:#1d2a3c;border-color:rgba(255,255,255,.14);color:#dde6f1;}
+  body.dark .themebtn{background:#16202e;border-color:rgba(255,255,255,.14);color:#ffd479;}
+  /* 点一下开始朗读 */
+  #startHint{
+    border:0;font-family:inherit;cursor:pointer;
+    position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:70;
+    display:flex;align-items:center;gap:8px;
+    padding:11px 20px;border-radius:999px;background:rgba(46,156,124,.96);color:#fff;
+    font-size:13.5px;font-weight:600;letter-spacing:.3px;
+    box-shadow:0 14px 32px -12px rgba(0,0,0,.55);
+    animation:shb 1.6s ease-in-out infinite;
+  }
+  #startHint.hide{display:none;}
+  @keyframes shb{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.045);}}
 </style>
 </head>
 <body>
-<h2>身体部位英语跟读</h2>
-<div id="list"></div>
-<!-- 单词词典弹窗 -->
-<div id="dictTip">
-  <span class="tip-close">×</span>
-  <div class="tip-word" id="wName"></div>
-  <div class="tip-ph" id="wPh"></div>
-  <div class="tip-mean" id="wMean"></div>
+<div class="bg bg1" id="bgA"></div>
+<div class="bg bg2" id="bgB"></div>
+<div class="veil"></div>
+
+<header>
+  <h1 id="mainTitle">雪天出门保暖穿搭 · 英语跟读</h1>
+  <div class="toprow">
+    <p class="sub" id="mainSub">23 句口语拆句 · 点词听发音，点高亮看释义</p>
+    <span class="cnt" id="count">0</span>
+    <button class="themebtn" id="btnTheme" type="button" title="切换配色">☾</button>
+  </div>
+  <div class="tools">
+    <button class="tool primary" id="btnAll">▶ 播放全文</button>
+    <button class="tool" id="btnCn">隐藏中文</button>
+    <button class="tool" id="btnSlow">慢速</button>
+    <button class="tool" id="btnArticle">文章</button>
+  </div>
+  <div class="artbar"><span>文章</span><select id="artSel" title="切换文章"></select></div>
+</header>
+
+<main id="list"></main>
+<footer>点单词 → 读单词 · 点高亮短语 → 看释义并朗读 · 播放键 → 整句跟读</footer>
+<div id="tip"></div>
+<div id="article">
+  <div class="awrap">
+    <div class="ahead"><h2 id="aTitle"></h2>
+      <div class="abtns"><button class="abtn" id="aCopy">复制全文</button><button class="abtn" id="aClose">关闭</button></div>
+    </div>
+    <div id="aBody"></div>
+  </div>
 </div>
+<button id="startHint" class="hide" type="button">▶ 点这里开始朗读</button>
+<div id="pill"><span>开发者 <b>lipan</b> 仅限本人使用</span><span class="x" id="pillX">&#10005;</span></div>
+<div id="dict"><div class="dw" id="dWord"></div><div class="dbtns"><button class="dbtn" id="dSpeak" title="读这个单词">&#128266;</button><button class="dbtn" id="dClose" title="关闭">&#10005;</button></div><div class="dm" id="dMean"></div><div class="de" id="dEn"></div><div class="dc" id="dChips"></div><div class="dp" id="dPhon"></div><div class="dr" id="dRoot"></div></div>
+
+
 <script>
-// 语料，后面你可以继续追加
-const corpus = [
-  {
-    en: "This is my head.",
-    cn: "这是我的头。"
-  },
-  {
-    en: "This is my eye.",
-    cn: "这是我的眼睛。"
-  },
-  {
-    en: "This is my ear.",
-    cn: "这是我的耳朵。"
-  },
-  {
-    en: "This is my mouth.",
-    cn: "这是我的嘴巴。"
-  },
-  {
-    en: "This is my hand.",
-    cn: "这是我的手。"
-  }
+const BG1 = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KrbGbrHTioF2y8xXMjhcVtYhnCd";
+const BG2 = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N54BbGb1zoqC5WxvKuUcOVBBndh";
+document.getElementById('bgA').style.backgroundImage = 'url("' + BG1 + '")';
+document.getElementById('bgB').style.backgroundImage = 'url("' + BG2 + '")';
+
+const ARTICLES = [
+{id:'snow', title:'雪天出门保暖穿搭', sub:'冬天怎么穿才不冷 · 23 句', list: [
+ {n:1,  en:"So now let's start off with the head.", cn:"那么现在让我们从头部开始吧。", hi:[["now let's start off with","现在让我们从……开始"],["head","头"]]},
+ {n:2,  en:"What do you wear to cover your head and your ears?", cn:"你会穿戴什么来遮盖你的头和耳朵呢？", hi:[["wear to cover","穿戴什么来遮盖"],["ears","耳朵"]]},
+ {n:3,  en:"Well, I am wearing a hat, a winter hat.", cn:"嗯，我戴着一顶帽子，一顶冬帽。", hi:[["wearing","戴着"],["winter","冬天的"]]},
+ {n:4,  en:"And you can also wear a beanie,", cn:"你也可以戴一顶无檐便帽，", hi:[["wear a beanie","戴无檐便帽"]]},
+ {n:5,  en:"which is a different type of hat, but it won't cover your ears.", cn:"那是另一种类型的帽子，但它盖不住你的耳朵。", hi:[["type of hat","帽子的类型"]]},
+ {n:6,  en:"And now, moving on to the neck.", cn:"现在，接着说脖子的部分。", hi:[["moving on to","接下来讲"],["neck","脖子"]]},
+ {n:7,  en:"I am wearing a scarf, a winter scarf.", cn:"我围着一条围巾，一条冬季围巾。", hi:[["scarf","围巾"]]},
+ {n:8,  en:"And this is a pink and furry scarf,", cn:"这是一条粉红色毛茸茸的围巾，", hi:[["pink and furry scarf","粉红色毛茸茸的围巾"]]},
+ {n:9,  en:"and it'll keep my neck nice and warm.", cn:"它能让我的脖子保持暖和舒适。", hi:[["it'll keep","它会让"],["nice and warm","暖暖的、舒服的"]]},
+ {n:10, en:"And next up is my winter coat or jacket.", cn:"接下来是我的冬装外套或夹克。", hi:[["next up is","接下来是"],["winter coat or jacket","冬装外套或夹克"]]},
+ {n:11, en:"I would never go outside without a winter coat,", cn:"没有穿冬装外套我是绝对不会出门的，", hi:[["go outside","出门"],["without","没有"]]},
+ {n:12, en:"because it keeps my body nice and warm.", cn:"因为它能让我的身体保持暖和舒适。", hi:[["keeps my body nice and warm","让我的身体保持暖和"]]},
+ {n:13, en:"And under my coat, I have a sweater.", cn:"在我的外套里面，我穿了一件毛衣。", hi:[["under my coat","在外套里面"],["sweater","毛衣"]]},
+ {n:14, en:"And when I go outside and when I play in the snow,", cn:"当我出门在雪地里玩耍的时候，", hi:[["snow","雪"]]},
+ {n:15, en:"I like to wear multiple layers.", cn:"我喜欢穿多层衣服。", hi:[["wear multiple layers","穿多层衣服"]]},
+ {n:16, en:"That way, if I get too hot playing in the snow, I can just take my coat off", cn:"这样如果我在雪地里玩得太热，我就能脱掉外套，", hi:[["get too hot playing","玩得太热"],["take my coat off","脱掉外套"]]},
+ {n:17, en:"and stay nice and warm.", cn:"并且保持暖和舒适。", hi:[["stay nice and warm","保持暖和舒适"]]},
+ {n:18, en:"And next, I have two layers of leggings,", cn:"接下来，我穿了两层紧身裤，", hi:[["have two layers of leggings","穿了两层紧身裤"]]},
+ {n:19, en:"because I want to protect my legs from the cold.", cn:"因为我想保护我的腿不受冻。", hi:[["want to protect","想保护"],["cold","寒冷"]]},
+ {n:20, en:"And lastly, you always need a pair of winter boots.", cn:"最后，你总是需要一双冬靴。", hi:[["lastly","最后"],["always need a pair of winter boots","总是需要一双冬靴"]]},
+ {n:21, en:"I am wearing black winter boots,", cn:"我穿着黑色的冬靴，", hi:[["am wearing black winter boots","穿着黑色冬靴"]]},
+ {n:22, en:"and when I walk in the snow, these are water resistant,", cn:"当我在雪地里走时，这双鞋是防水的，", hi:[["water resistant","防水的"]]},
+ {n:23, en:"so the water won't penetrate into the boots, and my feet won't get wet or cold.", cn:"所以水不会渗进靴子里，我的脚也不会弄湿或受冻。", hi:[["water won't penetrate","水不会渗进去"],["get wet or cold","弄湿或受凉"]]}]},
+{id:'biang', title:'打卡西安地道 biangbiang 面', sub:'街边吃面 · 56 句', list: [{"n": 1, "en": "I'm going to be honest, Xi'an by far has been one of my most favorite places to eat in the world.", "cn": "说实话，西安绝对是我在全世界最爱的美食目的地之一", "hi": [["be honest", "说实话"], ["by far", "远远地、绝对是"], ["favorite places", "最爱的地方"]]}, {"n": 2, "en": "But we can't leave Xi'an without one iconic dish,", "cn": "但离开西安前我们必须吃一道标志性美食", "hi": [["iconic dish", "标志性美食"]]}, {"n": 3, "en": "which also inspired a recipe that I released in the second channel.", "cn": "我之前在第二频道发的一道菜谱灵感就来源于它", "hi": [["inspired a recipe", "给了一道菜谱灵感"], ["second channel", "第二个频道"]]}, {"n": 4, "en": "It is biang biang noodles.", "cn": "就是 biangbiang 面", "hi": [["biang biang noodles", "biangbiang 面"]]}, {"n": 5, "en": "I named this my favorite noodle on our noodle tour across Asia.", "cn": "之前亚洲面条之旅我就把它评为我最爱的面条", "hi": [["noodle tour", "面条之旅"]]}, {"n": 6, "en": "But now we're having it street side and in the birthplace of noodles.", "cn": "现在我们就在面条发源地的街边吃正宗的", "hi": [["street side", "街边"], ["birthplace of noodles", "面条发源地"]]}, {"n": 7, "en": "This shop is legit.", "cn": "这家店绝对正宗", "hi": [["legit", "正宗的、靠谱的"]]}, {"n": 8, "en": "To operate a biang biang noodle shop,", "cn": "想开一家 biangbiang 面店", "hi": [["operate", "经营"]]}, {"n": 9, "en": "you need to have this official seal in order to even prove your credibility to serve.", "cn": "必须得有这个官方印章才能证明经营资质", "hi": [["official seal", "官方印章"], ["credibility", "资质、可信度"]]}, {"n": 10, "en": "Also, look at how this dude is tossing the noodles in the pot.", "cn": "你看这大哥往锅里下面条的手法", "hi": [["tossing the noodles", "甩面、下面条"]]}, {"n": 11, "en": "We've got some potential.", "cn": "有点东西啊", "hi": [["potential", "潜力"]]}, {"n": 12, "en": "We have two different kinds, and we're enjoying it right here on the street.", "cn": "我们点了两种，就在街边开吃", "hi": [["on the street", "在街边"]]}, {"n": 13, "en": "One that is the short noodle, where they basically are tearing the noodles,", "cn": "一种是扯成小段的短面", "hi": [["tearing the noodles", "把面扯开"]]}, {"n": 14, "en": "and you have little pieces of it, and then one that is the whole long noodle.", "cn": "另一种是完整的长面", "hi": [["whole long noodle", "整根长面"]]}, {"n": 15, "en": "And it looks like the toppings are slightly different.", "cn": "看起来浇头也有点不一样", "hi": [["toppings", "浇头、配料"]]}, {"n": 16, "en": "This has like a chili oil, sesame, garlic chives, and braised pork.", "cn": "这份有辣椒油、芝麻、韭菜还有红烧肉", "hi": [["chili oil", "辣椒油"], ["sesame", "芝麻"], ["garlic chives", "韭菜"], ["braised pork", "红烧肉"]]}, {"n": 17, "en": "This one, similar, but it's slightly different.", "cn": "这份差不多，但有点区别", "hi": []}, {"n": 18, "en": "It's got a different chili powder with almost like a green onion,", "cn": "它用的辣椒粉不一样，还加了小葱", "hi": [["chili powder", "辣椒粉"], ["green onion", "小葱"]]}, {"n": 19, "en": "and then it has like a stir-fried egg and tomatoes.", "cn": "还有西红柿炒鸡蛋", "hi": [["stir-fried egg", "炒鸡蛋"]]}, {"n": 20, "en": "Very traditional.", "cn": "非常传统", "hi": [["traditional", "传统的"]]}, {"n": 21, "en": "That's what you're gonna say?", "cn": "你就想说这个？", "hi": []}, {"n": 22, "en": "Yeah.", "cn": "对", "hi": []}, {"n": 23, "en": "I'm eating one of the best noodle dishes of my life and he's like, very traditional, very good.", "cn": "我正在吃这辈子最好吃的面之一，他就只会说很传统、很好吃", "hi": [["noodle dishes", "面条菜"]]}, {"n": 24, "en": "This is incredible.", "cn": "太绝了", "hi": [["incredible", "太绝了、难以置信"]]}, {"n": 25, "en": "Flavor is genuinely perfect.", "cn": "味道真的太完美了", "hi": [["genuinely", "真的、确实"]]}, {"n": 26, "en": "Balanced, seasoned absolutely perfectly.", "cn": "口味平衡，调味恰到好处", "hi": [["Balanced", "平衡的"], ["seasoned", "调味的"]]}, {"n": 27, "en": "The texture of the noodle is ridiculous.", "cn": "面条的口感绝了", "hi": [["texture", "口感、质地"]]}, {"n": 28, "en": "It's so chewy, but it's also perfectly cooked too.", "cn": "特别筋道，煮的火候也刚好", "hi": [["chewy", "筋道、有嚼劲"]]}, {"n": 29, "en": "And the meat is tender, it's porky, it's rich.", "cn": "肉也很嫩，肉香浓郁，风味十足", "hi": [["tender", "嫩的"], ["porky", "猪肉香的"], ["rich", "浓郁的"]]}, {"n": 30, "en": "God! Okay, on to the next one.", "cn": "我的天！好，试试下一份", "hi": []}, {"n": 31, "en": "It's wider than your belt.", "cn": "它比你的腰带还宽", "hi": [["belt", "腰带"]]}, {"n": 32, "en": "It's wider than my belt?", "cn": "比我腰带还宽？", "hi": []}, {"n": 33, "en": "You'll notice that I took my belt off and my pants stay on.", "cn": "你看我把腰带解了裤子都没掉", "hi": [["took my belt off", "把腰带解了"], ["stay on", "还穿着"]]}, {"n": 34, "en": "That's because I've gained some weight since I got here.", "cn": "因为来这儿之后我胖了不少", "hi": [["gained some weight", "长胖了"]]}, {"n": 35, "en": "Wow, these are a lot more saucy.", "cn": "哇，这份酱汁更足", "hi": [["saucy", "酱汁多的"]]}, {"n": 36, "en": "When I first saw the tomato, my thought was like, I don't need a marinara sauce, thanks though.", "cn": "我刚看到番茄的时候还想，我可不爱吃意式番茄酱，谢了", "hi": [["marinara sauce", "意式番茄酱"]]}, {"n": 37, "en": "And what I realized was I was a idiot for thinking that.", "cn": "后来我才发现我那么想真是蠢死了", "hi": [["realized", "意识到"]]}, {"n": 38, "en": "All it is is a dispersion for the chili oil.", "cn": "番茄就是用来化开辣椒油的", "hi": [["dispersion", "分散、化开"]]}, {"n": 39, "en": "It just creates its own sauce.", "cn": "调出来的酱汁特别好吃", "hi": [["creates its own sauce", "自己调出酱汁"]]}, {"n": 40, "en": "This looks really spicy, hardly spicy at all.", "cn": "看着特别辣，其实一点都不辣", "hi": [["spicy", "辣的"]]}, {"n": 41, "en": "This is more balanced than this because it has the acidity from the tomato.", "cn": "这份比刚才那份更平衡，因为有番茄的酸味", "hi": [["acidity", "酸度"]]}, {"n": 42, "en": "They're both perfectly evenly good.", "cn": "两份都特别好吃，不分伯仲", "hi": [["evenly", "均匀地、不相上下"]]}, {"n": 43, "en": "I would pick this one first because I love the experience, the big noodle.", "cn": "我会优先选这份，因为吃大宽面的体验感太棒了", "hi": [["pick", "挑选"], ["experience", "体验"]]}, {"n": 44, "en": "If this was being produced in America, this would be considered like one of the best restaurants in the state.", "cn": "要是美国有这样的店，绝对能评为州内最佳餐厅之一", "hi": [["considered", "被认为"]]}, {"n": 45, "en": "All right, how about let's open a restaurant like this one in America?", "cn": "要不我们在美国开一家这样的店吧？", "hi": [["open a restaurant", "开一家餐厅"]]}, {"n": 46, "en": "You want to do it?", "cn": "你想干吗？", "hi": []}, {"n": 47, "en": "Yeah, sure.", "cn": "当然啊", "hi": []}, {"n": 48, "en": "Okay.", "cn": "行", "hi": []}, {"n": 49, "en": "Okay, deal.", "cn": "好，说定了", "hi": [["deal", "说定、成交"]]}, {"n": 50, "en": "Done.", "cn": "成交", "hi": []}, {"n": 51, "en": "America, be ready.", "cn": "美国，准备好了吗", "hi": []}, {"n": 52, "en": "Yeah, in Texas, actually, that's a legally binding contract.", "cn": "对了，在得克萨斯州，这口头约定可是有法律效力的", "hi": [["legally binding contract", "有法律效力的合同"]]}, {"n": 53, "en": "Street food in Xi'an feels like almost a cheat code.", "cn": "西安的街边小吃简直像开了挂一样", "hi": [["Street food", "街边小吃"], ["cheat code", "作弊码、开挂"]]}, {"n": 54, "en": "Every single thing just banged at the highest level.", "cn": "每一样都好吃到顶了", "hi": [["banged", "打出了水准（口语：炸裂）"]]}, {"n": 55, "en": "But now we turn the flavor all the way up in Chengdu,", "cn": "现在我们要去成都体验更劲爆的风味了", "hi": [["turn the flavor up", "把味道拉满"]]}, {"n": 56, "en": "a city who's famous for a particular spice that's beloved and maybe even slightly feared for its tingling, numbing qualities.", "cn": "这座城市以一种广受喜爱的香料闻名，它那麻酥酥的口感甚至会让有些人有点怕", "hi": [["particular spice", "某一种香料"], ["beloved", "广受喜爱的"], ["tingling", "发麻的"], ["numbing", "麻酥酥的"]]}]},
+{id:'target', title:'男生必看！塔吉特超市卫生用品', sub:'超市采购实测 · 88 句', list: [{"n": 1, "en": "All right, you guys, we're in Target.", "cn": "好了兄弟们，我们在塔吉特百货", "hi": [["All right", "好了、行吧"], ["you guys", "兄弟们、你们"]]}, {"n": 2, "en": "We're gonna be grabbing our hygiene essentials today.", "cn": "今天我们要买些必备的卫生护理用品。", "hi": [["hygiene essentials", "必备卫生用品"]]}, {"n": 3, "en": "Well, obviously I already told you guys we're gonna grab that.", "cn": "显然我已经告诉过你们我们要买那个了。", "hi": [["obviously", "显然"], ["already told", "已经告诉过"]]}, {"n": 4, "en": "But there's a few things I did need to pick up.", "cn": "但我确实还需要顺便买几样东西。", "hi": [["pick up", "顺手买、拿"]]}, {"n": 5, "en": "Damn, six eight, eighty-eight basketball star.", "cn": "我去，这得有一米八八吧，像个篮球明星。", "hi": [["basketball star", "篮球明星"]]}, {"n": 6, "en": "So we gotta get this, you guys know we always get this.", "cn": "我们要买这个，你们知道我们一直用这个。", "hi": [["gotta", "= got to 得、要"], ["always", "总是"]]}, {"n": 7, "en": "We got the Hello Activated Charcoal.", "cn": "我们要拿这个 Hello 活性炭牙膏。", "hi": [["Activated Charcoal", "活性炭"]]}, {"n": 8, "en": "I feel like this is easier too with Mark recording.", "cn": "我觉得有马克帮忙录像确实容易多了。", "hi": [["easier", "更容易"], ["recording", "录像"]]}, {"n": 9, "en": "Cause I always be like whispering and shit in here.", "cn": "不然我自己在这总得像做贼一样小声说话。", "hi": [["whispering", "小声说话"]]}, {"n": 10, "en": "But I feel like I feel more comfortable to talk when there's someone else with me to be embarrassed.", "cn": "但有人陪我一起尴尬，我就觉得说话自在多了。", "hi": [["comfortable", "自在、舒服"], ["embarrassed", "尴尬"]]}, {"n": 11, "en": "Already grabbed this. This is the best one.", "cn": "已经拿了这个。这是最好用的。", "hi": [["grabbed", "拿了"]]}, {"n": 12, "en": "You guys already know that. Don't got much more to say about that.", "cn": "你们都知道了，这就不多说了。", "hi": [["say about", "谈论"]]}, {"n": 13, "en": "I gotta grab... body wash.", "cn": "我得拿…沐浴露。", "hi": [["body wash", "沐浴露"]]}, {"n": 14, "en": "But it's on the other side.", "cn": "但在另一边。", "hi": [["on the other side", "在另一边"]]}, {"n": 15, "en": "With the crews, we're just gonna grab...", "cn": "为了这帮兄弟，我们就拿…", "hi": [["crews", "伙伴们、团队"]]}, {"n": 16, "en": "It was between this one and this one, but I like this one too much.", "cn": "本来是在这个和那个之间纠结，但我太喜欢这个了。", "hi": [["between", "在…之间"], ["too much", "太、非常"]]}, {"n": 17, "en": "So we're gonna re-grab the Dove Advanced Shea Butter.", "cn": "所以我们再拿一瓶多芬高级乳木果油。", "hi": [["Dove", "多芬（品牌）"], ["Shea Butter", "乳木果油"]]}, {"n": 18, "en": "Throw that in the cart, or the basket, whatever you wanna call it.", "cn": "扔进购物车里，或者篮子里，随你怎么叫。", "hi": [["cart", "购物车"], ["basket", "篮子"], ["whatever", "随便怎么"]]}, {"n": 19, "en": "We gotta grab the... So this is the hygiene routine that we're going for.", "cn": "我们得拿…这就是我们要搞的清洁流程。", "hi": [["hygiene routine", "清洁流程"]]}, {"n": 20, "en": "Boom. EOS Shea Butter Cashmere Coconut Water Body Wash.", "cn": "看这个。EOS 乳木果羊绒椰子水沐浴露。", "hi": [["Cashmere", "羊绒"], ["Coconut", "椰子"]]}, {"n": 21, "en": "This was the one he was talking about.", "cn": "这就是他说的那个。", "hi": []}, {"n": 22, "en": "And he said mix it with this right here.", "cn": "他说要和这边的这个混合用。", "hi": [["mix it with", "和…混合"]]}, {"n": 23, "en": "Where is it? I think it's this one.", "cn": "在哪呢？我觉得是这个。", "hi": []}, {"n": 24, "en": "Oh shoot, almost dropped it.", "cn": "哎哟，差点掉了。", "hi": [["shoot", "哎呀（婉转的感叹）"], ["dropped", "掉"]]}, {"n": 25, "en": "He said that you'll be smelling like a cinnamon roll.", "cn": "他说用了这个你会闻起来像肉桂卷。", "hi": [["smelling like", "闻起来像"], ["cinnamon roll", "肉桂卷"]]}, {"n": 26, "en": "I wanna smell like a cinnamon roll. We'll test it too.", "cn": "我想闻起来像肉桂卷。我们也来测测看。", "hi": [["test", "测试"]]}, {"n": 27, "en": "We'll see if Giselle actually likes how I smell.", "cn": "看看吉赛尔是不是真的喜欢我身上的味道。", "hi": [["actually", "真的、其实"]]}, {"n": 28, "en": "This is brown sugar and coconut butter.", "cn": "这个是红糖椰子油味的。", "hi": [["brown sugar", "红糖"], ["coconut butter", "椰子油"]]}, {"n": 29, "en": "And this one is vanilla sugar and... Wait, which one was it?", "cn": "这个是香草糖味的…等等，是哪个来着？", "hi": [["vanilla", "香草"]]}, {"n": 30, "en": "Hold on, let me check my phone real fast.", "cn": "等等，我快速看一下手机。", "hi": [["check my phone", "看手机"], ["real fast", "很快"]]}, {"n": 31, "en": "Keep rolling. Let me check my phone cause I have a whole Target cart.", "cn": "继续录。让我查查手机，我有一整车的 Target 清单。", "hi": [["Keep rolling", "继续录"], ["whole", "一整"]]}, {"n": 32, "en": "You guys know how I do it always make a Target cart.", "cn": "你们知道我的习惯，总是提前列好 Target 购物清单。", "hi": []}, {"n": 33, "en": "Brown sugar one is the one he was talking about.", "cn": "红糖那个是他说的那个。", "hi": []}, {"n": 34, "en": "Or should I just do the vanilla sugar? Do vanilla, see what happens.", "cn": "或者我就买香草糖的？买香草的，看看咋样。", "hi": []}, {"n": 35, "en": "Uh... I'll stick to his routine.", "cn": "呃…我还是照他的流程来吧。", "hi": [["stick to", "照着、坚持"]]}, {"n": 36, "en": "I don't think we've got this before.", "cn": "我觉得我们以前没买过这个。", "hi": []}, {"n": 37, "en": "So these two, the Brown Sugar Scrub.", "cn": "所以这两样，红糖磨砂膏。", "hi": [["Scrub", "磨砂膏"]]}, {"n": 38, "en": "And the vanil... oh my bad, the Vanilla Cashmere.", "cn": "还有香…哦我的错，是香草羊绒这个。", "hi": [["my bad", "我的错"]]}, {"n": 39, "en": "We're gonna pick those up, add those to the cart really fast.", "cn": "我们拿上这两个，赶紧放进购物车。", "hi": []}, {"n": 40, "en": "I'm actually excited.", "cn": "其实我还挺兴奋的。", "hi": [["excited", "兴奋的"]]}, {"n": 41, "en": "The coconut waters ... remember you guys, we did try the vanilla cashmere.", "cn": "这个椰子水的…记得吗兄弟们，我们确实试过香草羊绒那款。", "hi": []}, {"n": 42, "en": "That one was cool. I'm not gonna lie, that one was pretty good.", "cn": "那个不错。说实话，那个挺好用的。", "hi": [["not gonna lie", "说实话"]]}, {"n": 43, "en": "Um, I think we're gonna be pairing that with the Coconut Waters lotion.", "cn": "嗯，我觉得我们要把它和这个椰子水润肤乳搭配着用。", "hi": [["pairing with", "和…搭配"], ["lotion", "润肤乳"]]}, {"n": 44, "en": "And then we'll go over here and grab this Vaseline Body Oil really fast.", "cn": "然后我们去那边快速拿一瓶凡士林润肤油。", "hi": [["Vaseline", "凡士林"], ["Body Oil", "润肤油"]]}, {"n": 45, "en": "There's a protein shake that I've been getting out of here, it smacks.", "cn": "我一直在这买一种蛋白奶昔，味道绝了。", "hi": [["protein shake", "蛋白奶昔"], ["smacks", "太绝了、绝了"]]}, {"n": 46, "en": "I don't see it though.", "cn": "但我没看到它。", "hi": [["though", "不过、却"]]}, {"n": 47, "en": "Dang. It was the Chobani... Yeah, I haven't... Bro, that was crazy.", "cn": "该死。是 Chobani 牌的… 对，我没… 兄弟，这也太疯狂了。", "hi": [["Dang", "该死"], ["crazy", "疯狂"]]}, {"n": 48, "en": "I told you guys last video too, I was like, man, I came here, I got the Chobani protein shake.", "cn": "我上个视频也跟你们说了，我就想，天哪，我来这买了 Chobani 蛋白奶昔。", "hi": []}, {"n": 49, "en": "But they just like disappeared. Look, it's just not there anymore.", "cn": "但它们就像消失了一样。看，根本不在那儿了。", "hi": [["disappeared", "消失了"]]}, {"n": 50, "en": "I don't know.", "cn": "我不懂了。", "hi": []}, {"n": 51, "en": "So last time we were here we grabbed this.", "cn": "上次我们来的时候拿了这个。", "hi": []}, {"n": 52, "en": "I didn't record it, but we picked this up too.", "cn": "我没录下来，但我们也买了这个。", "hi": []}, {"n": 53, "en": "So we have it at home, I'm not rebuying it.", "cn": "家里已经有了，我就不再买了。", "hi": [["rebuying", "再买"]]}, {"n": 54, "en": "But this is the other one that we're gonna be pairing with this right here.", "cn": "但这是另一款我们要拿来搭配这边的东西。", "hi": []}, {"n": 55, "en": "And then... where is the Vaseline at?", "cn": "然后…凡士林在哪儿呢？", "hi": []}, {"n": 56, "en": "Oh, it's right here. My bad.", "cn": "哦，就在这儿。我的错。", "hi": []}, {"n": 57, "en": "This is what he said use.", "cn": "这就是他说要用的。", "hi": []}, {"n": 58, "en": "If you guys watched the video.", "cn": "如果你们看过那个视频的话。", "hi": []}, {"n": 59, "en": "He said use the Cocoa Radiant. I already picked this up before.", "cn": "他说用这个可可亮彩款。我之前已经买过了。", "hi": []}, {"n": 60, "en": "Seven dollars is crazy.", "cn": "七美元真是贵得离谱。", "hi": [["dollars", "美元"]]}, {"n": 61, "en": "The things I do for y'all.", "cn": "为了你们我真是拼了。", "hi": [["y'all", "= you all 你们"]]}, {"n": 62, "en": "Hit the like button, subscribe.", "cn": "点个赞，关注一下。", "hi": [["subscribe", "订阅、关注"]]}, {"n": 63, "en": "Ten thousand likes.", "cn": "如果有一万个赞。", "hi": []}, {"n": 64, "en": "I'll take a trip to Fiji. And try some hygiene products.", "cn": "我就去趟斐济。去那试用一些护肤用品。", "hi": [["take a trip", "去旅行"]]}, {"n": 65, "en": "Full cart. You guys wanna check it out?", "cn": "满满一车。你们想看看吗？", "hi": [["check it out", "看看"]]}, {"n": 66, "en": "We got some stuff. We'll pick up the camera once we're checking out at the counter.", "cn": "我们买了些东西。等柜台结账时再继续录。", "hi": [["counter", "柜台"]]}, {"n": 67, "en": "We found the Chobani, you guys. So we're just gonna grab it really fast.", "cn": "我们找到 Chobani 了兄弟们。赶紧拿上。", "hi": [["found", "找到了"]]}, {"n": 68, "en": "They said it was on the opposite side of the meats or something.", "cn": "他们说这在肉类区的对面还是哪。", "hi": [["opposite side", "对面"], ["meats", "肉类区"]]}, {"n": 69, "en": "Oh, right here. Oh okay, there it is.", "cn": "哦，就在这。哦行，找到了。", "hi": []}, {"n": 70, "en": "Bro, I was like kind of mad. Yeah, this one smacks.", "cn": "兄弟，我刚才都要气疯了。对，就是这个，好喝得不行。", "hi": [["mad", "生气、气疯"]]}, {"n": 71, "en": "Actually... This is a...", "cn": "其实… 这是一个…", "hi": []}, {"n": 72, "en": "Okay that was kinda crazy.", "cn": "好吧那太离谱了。", "hi": []}, {"n": 73, "en": "Why would someone open it and take it out?", "cn": "为什么会有人把它拆开拿走？", "hi": [["open", "打开"], ["take it out", "拿走"]]}, {"n": 74, "en": "We'll grab the mixed berry. Ten out of ten. Highly recommend.", "cn": "我们拿混合浆果味的。十分满分。强烈推荐。", "hi": [["mixed berry", "混合浆果"], ["Highly recommend", "强烈推荐"]]}, {"n": 75, "en": "And then yeah, that concludes our pickup for today.", "cn": "那么行了，今天的采购就到这儿。", "hi": [["concludes", "结束"], ["pickup", "采购、取货"]]}, {"n": 76, "en": "Go-to snack at the movies. One. Two.", "cn": "看电影必备零食。一。二。", "hi": [["snack", "零食"], ["movies", "看电影"]]}, {"n": 77, "en": "Hands down best snack. You pair it with popcorn.", "cn": "毫无疑问最好的零食。你把它配着爆米花吃。", "hi": [["Hands down", "毫无疑问"], ["popcorn", "爆米花"]]}, {"n": 78, "en": "Tastes like you just had sex.", "cn": "味道简直爽上天了。", "hi": [["Tastes like", "尝起来像"]]}, {"n": 79, "en": "It's so weird having you here and not... Usually I put it right here and I set it up.", "cn": "有你在感觉真怪… 平时我都是把相机架在这儿自己录。", "hi": [["weird", "奇怪的"], ["Usually", "通常"]]}, {"n": 80, "en": "It's pretty funny. Hopefully the mic can still hear me.", "cn": "挺逗的。希望麦克风还能收得清我的声音。", "hi": [["Hopefully", "希望"], ["mic", "麦克风"], ["hear", "听见"]]}, {"n": 81, "en": "Oh me, I have this at home, but it's for y'all.", "cn": "哦我啊，我家里有这个，但这是买给你们看的。", "hi": []}, {"n": 82, "en": "Cause I'm going to see How to Train Your Dragon today.", "cn": "因为我今天也要去看《驯龙高手》。", "hi": [["Dragon", "龙"]]}, {"n": 83, "en": "Tomorrow? Yeah. Well yeah, it comes out tomorrow but...", "cn": "明天？对。好吧是明天才上映，但是…", "hi": [["comes out", "上映"]]}, {"n": 84, "en": "Damn.", "cn": "我去。", "hi": []}, {"n": 85, "en": "Yeah you guys. Things I do for y'all man. Keep showing love man.", "cn": "是啊兄弟们。都是为了你们。记得多支持啊兄弟们。", "hi": []}, {"n": 86, "en": "I'll keep dropping these bangers.", "cn": "我会继续更新这些硬核视频的。", "hi": [["dropping", "发布、投放"], ["bangers", "硬核好内容（口语）"]]}, {"n": 87, "en": "Even though we didn't buy nothing at the thrift store, I knew we were gonna have to come here.", "cn": "虽然我们在二手店啥也没买，但我知道我们肯定得来这儿。", "hi": [["thrift store", "二手店"]]}, {"n": 88, "en": "So, I'll let you try one of the drinks, Mark. In the car. All right come on let's go.", "cn": "那么，马克，上车让你尝一瓶饮料。好了走吧。", "hi": [["drinks", "饮料"]]}]}
 ];
-// 本地词典
-const dict = {
-  "this": {"phonetic": "/ðɪs/", "mean": "pron. 这，这个"},
-  "is": {"phonetic": "/ɪz/", "mean": "v. 是"},
-  "my": {"phonetic": "/maɪ/", "mean": "adj. 我的"},
-  "head": {"phonetic": "/hed/", "mean": "n. 头，头部"},
-  "eye": {"phonetic": "/aɪ/", "mean": "n. 眼睛"},
-  "ear": {"phonetic": "/ɪə(r)/", "mean": "n. 耳朵"},
-  "mouth": {"phonetic": "/maʊθ/", "mean": "n. 嘴巴，口腔"},
-  "hand": {"phonetic": "/hænd/", "mean": "n. 手"}
-};
-const tip = document.getElementById("dictTip");
-const wName = document.getElementById("wName");
-const wPh = document.getElementById("wPh");
-const wMean = document.getElementById("wMean");
-// 播放整句（影子跟读）
-function playSentence(text) {
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "en-US";
-  speechSynthesis.speak(utter);
+let curIdx = 0;
+let corpus = ARTICLES[curIdx].list;
+
+const tip = document.getElementById('tip');
+let tipTimer = null;
+function showTip(head, mean){
+  tip.innerHTML = '<b>' + head + '</b>' + mean;
+  tip.classList.add('show');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tip.classList.remove('show'), 2600);
 }
-function renderList() {
-  const wrap = document.getElementById("list");
-  corpus.forEach(item => {
-    const box = document.createElement("div");
-    box.className = "sentence-box";
-    let enHtml = "";
-    const words = item.en.split(" ");
-    words.forEach(raw => {
-      let pureWord = raw.replace(/[^a-zA-Z]/g, "").toLowerCase();
-      enHtml += `<span class="word" data-word="${pureWord}">${raw} </span>`;
-    });
-    box.innerHTML = `
-      <div class="en-text">${enHtml}</div>
-      <div class="cn-text">${item.cn}</div>
-      <button class="play-btn">播放句子（跟读）</button>
-    `;
-    wrap.appendChild(box);
-    // 句子播放按钮
-    box.querySelector(".play-btn").onclick = () => playSentence(item.en);
-  });
-  // 点击单词：查词 + 读单词
-  document.querySelectorAll(".word").forEach(el => {
-    el.onclick = () => {
-      const word = el.dataset.word;
-      showDict(word);
-      const voice = new SpeechSynthesisUtterance(word);
-      voice.lang = "en-US";
-      speechSynthesis.speak(voice);
-    };
-  });
+
+let slow = false;
+let usVoice = null, voiceList = [], voiceIdx = 0;
+const PREFER = ['Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Guy','Microsoft Zira','Microsoft Christopher','Microsoft Michelle','Samantha','Alex','Ava','Allison','Karen','Daniel'];
+function collectVoices(){
+  const all = speechSynthesis.getVoices() || [];
+  const en = all.filter(function(v){ const l = (v.lang||'').toLowerCase().replace('_','-'); return l.indexOf('en') === 0; });
+  const us = en.filter(function(v){ const l = (v.lang||'').toLowerCase().replace('_','-'); return l.indexOf('en-us') === 0; });
+  voiceList = (us.length ? us : en).slice();
+  let best = null;
+  PREFER.forEach(function(p){ if(!best){ best = voiceList.find(function(v){ return v.name.indexOf(p) >= 0; }) || null; } });
+  if(!best) best = voiceList[0] || null;
+  usVoice = best;
+  voiceIdx = Math.max(0, voiceList.indexOf(best));
 }
-function showDict(word) {
-  if (dict[word]) {
-    wName.innerText = word;
-    wPh.innerText = `音标：${dict[word].phonetic}`;
-    wMean.innerText = `释义：${dict[word].mean}`;
-  } else {
-    wName.innerText = word;
-    wPh.innerText = "音标：暂无";
-    wMean.innerText = "释义：暂无本地词条";
+if('speechSynthesis' in window){
+  collectVoices();
+  if(speechSynthesis.addEventListener){ speechSynthesis.addEventListener('voiceschanged', collectVoices); }
+  else { speechSynthesis.onvoiceschanged = collectVoices; }
+}
+let uttKeep = [];
+let speakSegs = [], speakIdx = 0, speakDone = null, speakSeq = 0;
+
+/* 慢速：把句子按逗号/顿号切成小段（每段不超过约 8 个词），
+   逐段朗读，段间留短停顿。这样既放慢节奏，又避开浏览器“念一个词就断”的老毛病 */
+function splitSlow(text){
+  const parts = text.split(/(?<=[,;:.!?])\s+/);
+  const out = [];
+  parts.forEach(function(s){
+    const w = s.trim().split(/\s+/).filter(Boolean);
+    if(!w.length) return;
+    if(w.length <= 8){ out.push(w.join(' ')); return; }
+    for(let i = 0; i < w.length; i += 7){ out.push(w.slice(i, i + 7).join(' ')); }
+  });
+  return out.length ? out : [text];
+}
+
+function stopSpeak(){
+  speakSeq++;
+  speakSegs = []; speakIdx = 0; speakDone = null;
+  uttKeep = [];
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+
+function speakSegNext(base, seq){
+  if(seq !== speakSeq) return;
+  if(speakIdx >= speakSegs.length){
+    const cb = speakDone; speakDone = null;
+    if(cb) cb();
+    return;
   }
-  tip.style.display = "block";
+  const seg = speakSegs[speakIdx++];
+  const words = seg.trim().split(/\s+/).length;
+  const startAt = Date.now();
+  let retried = false;
+
+  function utter(r){
+    const u = new SpeechSynthesisUtterance(seg);
+    u.lang = 'en-US';
+    if(usVoice){ u.voice = usVoice; }
+    u.rate = r;
+    u.pitch = 1;
+    uttKeep.push(u);
+    if(uttKeep.length > 16){ uttKeep.shift(); }
+    let done = false;
+    const end = function(){
+      if(done || seq !== speakSeq) return;
+      done = true;
+      /* 有的浏览器/WebView 在低语速下只念开头就报 end —— 检测到“秒断”就改按原速再念一遍这段 */
+      if(slow && r < 0.99 && words > 2 && Date.now() - startAt < 380 && !retried){
+        retried = true;
+        try{ speechSynthesis.cancel(); }catch(e){}
+        utter(1);
+        return;
+      }
+      setTimeout(function(){ speakSegNext(base, seq); }, slow ? 300 : 0);
+    };
+    u.onstart = function(){ everSpoke = true; hideStartHint(); };
+    u.onend = end; u.onerror = end;
+    try{ speechSynthesis.resume(); }catch(e){}
+    speechSynthesis.speak(u);
+  }
+  utter(slow ? 0.82 : base);
 }
-document.querySelector(".tip-close").onclick = () => tip.style.display = "none";
-window.onclick = (e) => {
-  if(e.target === tip) tip.style.display = "none";
-};
-renderList();
+
+
+function speak(text, rate, cb){
+  if(!('speechSynthesis' in window)) { showTip('这个浏览器不支持朗读', '建议用 Chrome / Safari / Edge 打开'); return; }
+  stopSpeak();
+  const seq = speakSeq;
+  const base = rate || 0.92;
+  speakSegs = slow ? splitSlow(text) : [text];
+  speakIdx = 0;
+  speakDone = cb || null;
+  speakSegNext(base, seq);
+}
+
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function wrapWords(text){
+  return text.split(/(\s+)/).map(tok => {
+    if(/^\s+$/.test(tok)) return tok;
+    return '<span class="w">' + esc(tok) + '</span>';
+  }).join('');
+}
+
+function buildEn(en, his){
+  const parts = [];
+  let cursor = 0;
+  const positions = [];
+  his.slice().sort((a,b) => en.indexOf(a[0]) - en.indexOf(b[0])).forEach(h => {
+    let i = en.indexOf(h[0], cursor);
+    if(i >= 0){ positions.push({start:i, end:i + h[0].length, phrase:h[0], mean:h[1]}); cursor = i + h[0].length; }
+  });
+  cursor = 0;
+  positions.forEach(p => {
+    parts.push(wrapWords(en.slice(cursor, p.start)));
+    parts.push('<span class="hl" data-p="' + esc(p.phrase) + '" data-m="' + esc(p.mean) + '">' + esc(p.phrase) + '</span>');
+    cursor = p.end;
+  });
+  parts.push(wrapWords(en.slice(cursor)));
+  return parts.join('');
+}
+
+const list = document.getElementById('list');
+function renderArticle(){
+  list.innerHTML = '';
+  corpus.forEach(item => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'c' + item.n;
+  card.innerHTML =
+    '<div class="num">' + String(item.n).padStart(2,'0') + ' / ' + corpus.length + '</div>' +
+    '<div class="en">' + buildEn(item.en, item.hi) + '</div>' +
+    '<div class="cn">' + esc(item.cn) + '</div>' +
+    '<button class="play">▶ 播放整句</button>';
+  card.querySelector('.play').addEventListener('click', () => speak(item.en));
+  card.querySelectorAll('.w').forEach(w => {
+    w.addEventListener('click', () => speak(w.textContent.replace(/[^A-Za-z'\-]/g,''), 0.68));
+  });
+  card.querySelectorAll('.hl').forEach(h => {
+    const key = h.getAttribute('data-p');
+    const found = item.hi.find(x => x[0] === key);
+    h.addEventListener('click', () => {
+      showTip(key, ' ' + (found ? found[1] : ''));
+      speak(key, 0.7);
+    });
+  });
+  list.appendChild(card);
+  });
+}
+renderArticle();
+
+// 配色：只有两套，小圆点切换
+function setTheme(th){
+  const darkNow = (th === 'dark');
+  document.body.classList.toggle('dark', darkNow);
+  const b = document.getElementById('btnTheme');
+  if(b) b.textContent = darkNow ? '☀' : '☾';
+  try{ localStorage.setItem('shc_theme', th); }catch(e){}
+}
+const btnTheme = document.getElementById('btnTheme');
+btnTheme.addEventListener('click', function(e){
+  e.stopPropagation();
+  const now = document.body.classList.contains('dark') ? 'light' : 'dark';
+  setTheme(now);
+});
+document.getElementById('bgB').style.opacity = 0;
+(function(){
+  let th = 'light';
+  try{ th = localStorage.getItem('shc_theme') || 'light'; }catch(e){}
+  setTheme(th === 'dark' ? 'dark' : 'light');
+})();
+
+// 按钮
+const btnCn = document.getElementById('btnCn');
+let hideCn = false;
+btnCn.addEventListener('click', () => {
+  hideCn = !hideCn;
+  document.querySelectorAll('.cn').forEach(c => c.classList.toggle('hidden', hideCn));
+  btnCn.textContent = hideCn ? '显示中文' : '隐藏中文';
+  btnCn.classList.toggle('off', hideCn);
+});
+
+const btnSlow = document.getElementById('btnSlow');
+btnSlow.addEventListener('click', () => {
+  slow = !slow;
+  btnSlow.textContent = slow ? '常速' : '慢速';
+  btnSlow.classList.toggle('off', slow);
+  if(playing){ speak(corpus[playIdx].en, null, function(){ setTimeout(function(){ playAt(playIdx + 1); }, 420); }); }
+  else { speak(corpus[Math.min(playIdx, corpus.length - 1)].en, null); }
+  showTip(slow ? '已切换：慢速' : '已切换：常速', slow ? '语速放慢到 70%' : '恢复正常语速');
+});
+
+let playing = false, playIdx = 0, playCounted = false, everSpoke = false;
+const btnAll = document.getElementById('btnAll');
+function clearPlaying(){
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.remove('playing'); });
+}
+function playAt(i){
+  if(!playing) return;
+  playIdx = i % corpus.length;
+  if(!playCounted && playIdx === corpus.length - 1){ playCounted = true; cntBump(); }
+  clearPlaying();
+  const card = document.getElementById('c' + corpus[playIdx].n);
+  if(card){
+    card.classList.add('playing');
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  speak(corpus[playIdx].en, null, function(){
+    if(!playing) return;
+    setTimeout(function(){ playAt(playIdx + 1); }, 420);
+  });
+}
+btnAll.addEventListener('click', function(){
+  if(playing){
+    playing = false;
+    speechSynthesis.cancel();
+    clearPlaying();
+    btnAll.textContent = '▶ 播放全文';
+    btnAll.classList.remove('on');
+    return;
+  }
+  startPlayAll();
+});
+function startPlayAll(force){
+  if(playing && !force) return;
+  playing = true; playCounted = false; everSpoke = false;
+  btnAll.textContent = '⏸ 停止播放';
+  btnAll.classList.add('on');
+  playAt(0);
+}
+/* 进页面自动念当前这篇；手机/内嵌页常拦自动播放，没出声就提示“点一下”，点任意位置立刻开始 */
+function hideStartHint(){ const h = document.getElementById('startHint'); if(h) h.classList.add('hide'); }
+function showStartHint(){ const h = document.getElementById('startHint'); if(h) h.classList.remove('hide'); }
+function autoPlay(){
+  startPlayAll();
+  setTimeout(function(){
+    if(everSpoke) return;
+    playing = false; stopSpeak(); clearPlaying();
+    btnAll.textContent = '▶ 播放全文'; btnAll.classList.remove('on');
+    showStartHint();
+  }, 1500);
+}
+document.getElementById('startHint').addEventListener('click', function(e){
+  e.stopPropagation();
+  hideStartHint();
+  startPlayAll(true);
+});
+/* 已锁定默认美式发音，不再提供切换 */
+
+const DICT = {"a": ["(冠词) 一个", "源自古英语 an（一），不定冠词", "", "ə"], "also": ["adv. 也；also wear = 也可以戴", "all(全) + so(如此)", "", "ˈɔlsoʊ"], "always": ["adv. 总是", "all + ways（所有路，一直如此）", "", "ˈɔlweɪz"], "am": ["v. 是（配 I）", "be 动词第一人称现在式", "", "æm"], "and": ["conj. 和、而且", "古英语 and", "", "ænd"], "are": ["v. 是（配 you/they/复数）", "be 动词复数现在式", "", "ɑr"], "beanie": ["n. 无檐小便帽（贴身毛线帽）", "bean(豆) + -ie：帽形圆如豆", "a small round woolly hat that covers the top of your head", "ˈbiːni"], "because": ["conj. 因为", "by + cause(原因) → 因为", "", "bɪˈkɔz"], "black": ["adj. 黑色的", "古英语 blæc", "of the darkest colour, like the night", "blæk"], "body": ["n. 身体、躯干", "古英语 bodig（躯干）", "the whole physical structure of a person", "ˈbɑdi"], "boots": ["n. 靴子（复数）", "boot 借自法语 bote", "shoes that cover the foot and ankle, often up to the calf", "buːts"], "but": ["conj. 但是", "古英语 butan（除之外）", "", "bʌt"], "can": ["v. 能够、可以", "古英语 cunnan（知道、会）", "", "kæn"], "coat": ["n. 外套、大衣", "古法语 cotte（外衣）", "a piece of clothing with sleeves worn over other clothes outdoors", "koʊt"], "cold": ["adj./n. 冷的；寒冷", "古英语 cald，与 cool 同源", "having a low temperature; cold weather", "koʊld"], "cover": ["v. 盖住、遮住", "co- + ver(遮)；古法语 covrir", "to put something over a thing so it is hidden or protected", "ˈkʌvər"], "different": ["adj. 不同的、另一种的", "dif-(分开)+ fer(携带)+ -ent", "not the same as another thing", "ˈdɪfərənt"], "do": ["v. 做（助动词）", "古英语 don", "", "duː"], "ears": ["n. 耳朵（复数）", "ear 古英语 eare", "the parts on the sides of your head that you hear with", "ɪrz"], "feet": ["n. 脚（foot 的复数）", "不规则复数：oo 变 ee 的元音变音", "the parts at the bottom of your legs that you stand on", "fiːt"], "from": ["prep. 从、远离", "古英语 fram", "", "frʌm"], "furry": ["adj. 毛茸茸的", "fur(毛皮)+ r + -y", "covered with soft thick hair or fur", "ˈfɝi"], "get": ["v. 变得、得到；get too hot=变得太热", "古英语 gietan", "to become; to reach a particular state", "ɡɛt"], "go": ["v. 走、去", "古英语 gan", "to move or travel from one place to another", "ɡoʊ"], "hat": ["n. 帽子", "古英语 hæt", "a piece of clothing worn on your head", "hæt"], "have": ["v. 有、穿着（have a sweater）", "古英语 habban", "", "hæv"], "head": ["n. 头", "古英语 heafod", "the top part of your body, above your neck", "hɛd"], "hot": ["adj. 热的", "古英语 hat", "having a high temperature", "hɑt"], "i": ["pron. 我", "古英语 ic", "", "aɪ"], "if": ["conj. 如果", "古英语 gif", "", "ɪf"], "in": ["prep. 在…里；in the snow=在雪地里", "古英语 in", "", "ɪn"], "into": ["prep. 进入、渗入", "in + to 复合词", "", "ˈɪntuː"], "is": ["v. 是（第三人称单数）", "be 动词单数现在式", "", "ɪz"], "it": ["pron. 它", "古英语 hit", "", "ɪt"], "it'll": ["缩写 = it will 它将会", "it + will 的缩略", "", "ɪt wɪl"], "jacket": ["n. 夹克、短外套", "古法语 jaquet（短上衣）", "a short coat", "ˈdʒækɪt"], "just": ["adv. 只需、正好", "源自拉丁 iustus（正当）", "", "dʒʌst"], "keep": ["v. 保持、让…维持；keep my neck warm=让脖子保暖", "古英语 cepan（看守、留意）", "to make something stay in a certain state", "kiːp"], "keeps": ["v. 保持（第三人称单数）", "keep + s", "to make something stay in a certain state", "kiːps"], "lastly": ["adv. 最后", "last(最后)+ -ly", "", "ˈlæstli"], "layers": ["n. 层（复数）；multiple layers=多层", "lay(铺放)+ -er → 一层", "pieces of clothing worn one over another", "ˈleɪɚz"], "leggings": ["n. 紧身裤、打底裤", "leg(腿)+ g + -ing + s", "tight trousers made of stretchy material, worn on the legs", "ˈlɛɡɪŋz"], "legs": ["n. 腿（复数）", "古诺斯语 leggr", "the long parts of your body that you stand and walk on", "lɛɡz"], "let's": ["缩写 = let us 让我们", "let(让) + us 缩略", "", "lɛts"], "like": ["prep./v. 像；喜欢（I like to wear=我喜欢穿）", "古英语 lician（使满意）", "to enjoy something; similar to", "laɪk"], "moving": ["adj. 移动的；moving on to=接着讲", "move 源自拉丁 movere（移动）", "going on to the next thing", "ˈmuːvɪŋ"], "multiple": ["adj. 多个的、多层的", "multi-(多)+ -ple(倍)", "more than one; many", "ˈmʌltəpəl"], "my": ["pron. 我的", "mine 的弱读形式", "", "maɪ"], "neck": ["n. 脖子", "古英语 hnecca", "the part joining your head to your shoulders", "nɛk"], "need": ["v. 需要", "古英语 neod（必要）", "to require something because it is necessary", "niːd"], "never": ["adv. 从不、绝不", "ne(不)+ ever(曾经)", "", "ˈnɛvɚ"], "next": ["adj. 下一个；next up is=接下来是", "古英语 neahst（最近的）", "", "nɛkst"], "nice": ["adj. 好的；nice and warm=暖暖的、舒服的", "经法语 nice（精细到美好）演变", "pleasant; nice and warm = comfortably warm", "naɪs"], "now": ["adv. 现在", "古英语 nu", "", "naʊ"], "of": ["prep. …的（表所属/数量）", "古英语 of", "", "ʌv"], "off": ["adv. 离开、脱掉（take off）", "与 of 同源，表分离", "", "ɔf"], "on": ["prep. 在…上；moving on=继续往下", "古英语 on", "", "ɑn"], "or": ["conj. 或者", "古英语 oppe 的缩略", "", "ɔr"], "outside": ["adv. 在外面、户外", "out(外)+ side(一侧)", "not inside a building; outdoors", "ˌaʊtˈsaɪd"], "pair": ["n. 一双、一对；a pair of boots=一双靴子", "拉丁 paria（相等的一对）", "two things of the same kind used together", "pɛr"], "penetrate": ["v. 渗入、穿透", "penetr-(深入)+ -ate；拉丁 penetrare", "to go into or through something", "ˈpɛnətreɪt"], "pink": ["adj. 粉红色的", "可能源自荷兰语 pink（一种小花）", "a pale red colour", "pɪŋk"], "play": ["v. 玩、玩耍", "古英语 plegan（活动、戏耍）", "to do something for fun", "pleɪ"], "playing": ["v. 玩（进行式）；playing in the snow=在雪里玩", "play + -ing", "doing something for fun", "ˈpleɪɪŋ"], "protect": ["v. 保护", "pro-(在前)+ tect(遮盖)；拉丁 protegere", "to keep someone or something safe from harm", "prəˈtɛkt"], "resistant": ["adj. 抗…的、防…的；water resistant=防水", "re-(回)+ sist(站)+ -ant（抵抗）", "able to stop something such as water from getting through", "rɪˈzɪstənt"], "scarf": ["n. 围巾", "可能源自法语 escarpe（斜挎带）", "a long piece of cloth worn around your neck", "skɑrf"], "snow": ["n. 雪", "古英语 snaw", "soft white pieces of frozen water falling from the sky", "snoʊ"], "so": ["conj./adv. 所以、那么", "古英语 swa", "", "soʊ"], "start": ["v. 开始；start off with=从…开始", "古英语 styrtan（跳起）", "to begin doing something", "stɑrt"], "stay": ["v. 保持、停留", "古法语 estayer（停留）", "to continue to be in a particular state", "steɪ"], "sweater": ["n. 毛衣", "sweat(出汗)+ -er（让人出汗的厚衣）", "a warm piece of clothing with long sleeves for the top half of the body", "ˈswɛtɚ"], "take": ["v. 拿、脱（take off）", "古诺斯语 taka", "to remove something; take off = remove a piece of clothing", "teɪk"], "that": ["pron./conj. 那个；那样的话（That way）", "古英语 pæt", "", "ðæt"], "the": ["(冠词) 这、那（特指）", "古英语 pe", "", "ðə"], "these": ["pron. 这些", "this 的复数形式", "", "ðiːz"], "this": ["pron. 这个", "古英语 pis", "", "ðɪs"], "to": ["prep. 到、向；也作不定式符号", "古英语 to", "", "tuː"], "too": ["adv. 太、也；too hot=太热", "古英语 to（过度）", "", "tuː"], "two": ["num. 两个；two layers=两层", "古英语 twa", "", "tuː"], "type": ["n. 种类、类型", "拉丁 typus，源自希腊 typos（印记）", "a kind or sort of thing", "taɪp"], "under": ["prep. 在…下面；under my coat=外套里面", "古英语 under", "", "ˈʌndɚ"], "up": ["adv. 向上；next up=接下来", "古英语 up", "", "ʌp"], "walk": ["v. 走、步行", "古英语 wealcan（滚动、翻转）", "to move along on your feet", "wɔk"], "want": ["v. 想要", "古诺斯语 vanta（缺，想要）", "to wish to have or do something", "wɑnt"], "warm": ["adj. 暖和的", "古英语 wearm", "slightly hot in a pleasant way", "wɔrm"], "water": ["n. 水", "古英语 wæter", "the clear liquid that falls as rain and forms rivers", "ˈwɔtɚ"], "way": ["n. 方式、路；That way=那样的话", "古英语 weg", "a method of doing something; that way = if you do that", "weɪ"], "wear": ["v. 穿、戴", "古英语 werian", "to have clothes on your body", "wɛr"], "wearing": ["v. 穿着（进行式）", "wear + -ing", "having clothes on your body", "ˈwɛrɪŋ"], "well": ["adv. 好；（口语）嗯、那么", "古英语 wel", "", "wɛl"], "wet": ["adj. 湿的", "古英语 wæt", "covered with water or another liquid", "wɛt"], "what": ["pron. 什么", "古英语 hwæt", "", "wʌt"], "when": ["conj. 当…的时候", "古英语 hwænne", "", "wɛn"], "which": ["pron. 哪一个；（关系代词）那…的", "古英语 hwilc", "", "wɪtʃ"], "winter": ["n. 冬天、冬季", "古英语 winter（湿冷的季节）", "the coldest season of the year", "ˈwɪntɚ"], "with": ["prep. 和、带着", "古英语 wið", "", "wɪð"], "without": ["prep. 没有、不带", "with + out（在外，没有）", "", "wɪˈðaʊt"], "won't": ["缩写 = will not 不会", "will + not 缩略", "", "woʊnt"], "would": ["v. 会（虚拟语气）；I would never=我绝不会", "will 的过去式", "", "wʊd"], "you": ["pron. 你、你们", "古英语 eow", "", "juː"], "your": ["pron. 你的", "you + r", "", "jʊr"], "honestly": ["adv. 说实话、坦白说", "honest(诚实)+ -ly", "in a truthful, open way", "ɑnəstli"], "leave": ["v. 离开", "古英语 læfan（留下）", "to go away from a place", "liːv"], "iconic": ["adj. 标志性的、有代表性的", "icon(图像、圣像)+ -ic", "very famous and well-known as a symbol", "aɪˈkɑnɪk"], "dish": ["n. 一道菜", "古英语 disc（盘子）→盘里的东西", "food prepared in a particular way", "dɪʃ"], "inspired": ["v. 启发、给了灵感", "in-(向内)+ spir(呼吸)+ -ed", "gave someone an idea to do something", "ɪnˈspaɪrd"], "recipe": ["n. 菜谱、食谱", "拉丁 recipere（接收、取用）", "a set of instructions for cooking", "ˈrɛsəpi"], "released": ["v. 发布、放出", "re-(回)+ lease(松开)", "made something available to the public", "rɪˈliːst"], "channel": ["n. 频道、渠道", "拉丁 canalis（水道）", "a YouTube account or a TV station", "ˈtʃænəl"], "noodle": ["n. 面条", "德语 Nudel", "long thin strips of dough boiled in water", "ˈnuːdəl"], "named": ["v. 命名、评为", "name + -ed", "gave a name to; called it", "neɪmd"], "favorite": ["adj. 最喜爱的", "favor(偏爱)+ -ite", "liked more than any other", "ˈfeɪvərɪt"], "tour": ["n. 巡游、之旅", "拉丁 tornare（转）→绕一圈", "a trip visiting several places", "taʊr"], "across": ["prep. 横跨、遍及", "a- + cross(十字、横过)", "from one side to the other", "əˈkrɔs"], "asia": ["n. 亚洲", "希腊语 Asia", "Asia", "ˈeɪʒə"], "street": ["n. 街道", "拉丁 strata（铺开的路）", "a public road in a town", "striːt"], "side": ["n. 一侧、旁边", "古英语 side（边、侧）", "a position next to something", "saɪd"], "birthplace": ["n. 发源地、出生地", "birth(出生)+ place(地方)", "the place where something began", "ˈbɜrθpleɪs"], "legit": ["adj. 正宗的、靠谱的（口语）", "legitimate 的口语缩写", "real, genuine, acceptable", "ləˈɡɪt"], "operate": ["v. 经营、运转", "拉丁 operari（工作）", "to run a business or a machine", "ˈɑpəreɪt"], "official": ["adj. 官方的、正式的", "office(职务)+ -ial", "approved by an authority", "əˈfɪʃəl"], "seal": ["n. 印章、封章", "拉丁 sigillum（小图章）", "a stamp proving something is official", "siːl"], "order": ["n. 顺序；in order to 为了", "拉丁 ordo（次序）", "in order to = for the purpose of", "ˈɔrdɚ"], "even": ["adv. 甚至、连……都", "古英语 efne（平、均等）", "used to show something is surprising", "ˈiːvən"], "prove": ["v. 证明", "拉丁 probare（验证）", "to show that something is true", "proʊv"], "credibility": ["n. 可信度、资质", "cred(相信)+ -ible + -ity", "the quality of being trusted", "ˌkrɛdəˈbɪləti"], "serve": ["v. 供应、上菜、服务", "拉丁 servire", "to give food or service to customers", "sɜrv"], "dude": ["n. 老哥、家伙（口语）", "19 世纪美语俚语", "a man, a guy", "duːd"], "tossing": ["v. 甩、抛", "可能源自古法语 trosser", "throwing something quickly", "ˈtɔsɪŋ"], "pot": ["n. 锅、深锅", "古英语 pott", "a deep round container for cooking", "pɑt"], "potential": ["n. 潜力", "potent(有力量的)+ -ial", "the ability to develop or succeed", "pəˈtɛnʃəl"], "kinds": ["n. 种类（复数）", "kind + s", "types, sorts", "kaɪndz"], "enjoying": ["v. 享受、吃得开心", "en-(使)+ joy(快乐)+ -ing", "getting pleasure from something", "ɪnˈdʒɔɪɪŋ"], "right": ["adv. 就在、正好", "古英语 riht（正、直）", "exactly, right here", "raɪt"], "short": ["adj. 短的", "古英语 sceort", "not long", "ʃɔrt"], "basically": ["adv. 基本上、说白了", "basic(基础的)+ -ally", "in the main; more or less", "ˈbeɪsɪkli"], "tearing": ["v. 撕、扯", "tear + -ing", "pulling something apart", "ˈtɛrɪŋ"], "pieces": ["n. 小块、碎片（复数）", "piece + s", "parts of something", "piːsɪz"], "whole": ["adj. 完整的、整根的", "古英语 hal（完好）", "complete, not broken", "hoʊl"], "long": ["adj. 长的", "古英语 lang", "measuring a great distance", "lɔŋ"], "slightly": ["adv. 稍微、有一点", "slight(轻微的)+ -ly", "a little, not much", "ˈslaɪtli"], "toppings": ["n. 浇头、配料", "top(顶部)+ -ing + s", "food put on top of a dish", "ˈtɑpɪŋz"], "chili": ["n. 辣椒", "墨西哥那瓦特语 chilli", "a small hot pepper", "ˈtʃɪli"], "oil": ["n. 油", "拉丁 oleum（橄榄油）", "a thick liquid used in cooking", "ɔɪl"], "sesame": ["n. 芝麻", "希腊语 sesamon", "small seeds used in cooking", "ˈsɛsəmi"], "garlic": ["n. 大蒜", "古英语 garleac（矛形葱）", "a strong-smelling plant used in cooking", "ˈɡɑrlɪk"], "chives": ["n. 韭菜、细香葱", "拉丁 cepa（葱）", "small green plants with a mild onion taste", "tʃaɪvz"], "braised": ["adj. 红烧的、炖的", "法语 braiser（炭火炖）", "cooked slowly with a little liquid", "breɪzd"], "pork": ["n. 猪肉", "法语 porc", "meat from a pig", "pɔrk"], "similar": ["adj. 相似的", "拉丁 similis（相像）", "almost the same", "ˈsɪmələr"], "powder": ["n. 粉、粉末", "拉丁 pulvis（尘土）", "very fine dry particles", "ˈpaʊdɚ"], "almost": ["adv. 几乎、差不多", "古英语 ealmæst", "nearly, not completely", "ˈɔlmoʊst"], "green": ["adj. 绿色的", "古英语 grene", "the colour of grass", "ɡriːn"], "onion": ["n. 洋葱、葱", "拉丁 unio（单一，因层层包成一体）", "a round vegetable with a strong taste", "ˈʌnjən"], "stir-fried": ["adj. 炒的", "stir(翻炒)+ fry 的过去分词", "cooked quickly in a hot pan with oil", "stɜr fraɪd"], "egg": ["n. 鸡蛋", "古诺斯语 egg", "the oval thing a hen lays", "ɛɡ"], "tomatoes": ["n. 西红柿（复数）", "tomato + es；源自墨西哥那瓦特语 tomatl", "red round fruit used in cooking", "təˈmeɪtoʊz"], "gonna": ["= going to 将要（口语）", "going to 的连读缩写", "going to (informal)", "ˈɡɑnə"], "eating": ["v. 吃（进行式）", "eat + -ing", "having food", "ˈiːtɪŋ"], "life": ["n. 一生、生活", "古英语 lif", "the period you are alive", "laɪf"], "incredible": ["adj. 难以置信的、太绝了", "in-(不)+ cred(相信)+ -ible", "so good it is hard to believe", "ɪnˈkrɛdəbəl"], "flavor": ["n. 味道、风味", "古法语 flaor（气味）", "the taste of food", "ˈfleɪvɚ"], "really": ["adv. 真的、非常", "real + -ly", "very; truly", "ˈriːəli"], "perfect": ["adj. 完美的", "拉丁 per-(完全)+ fac(做)", "as good as it can possibly be", "ˈpɝfɪkt"], "balanced": ["adj. 平衡的", "balance + -ed", "with the right mix of tastes", "ˈbælənst"], "seasoned": ["adj. 调过味的", "season(调味)+ -ed", "flavoured with salt, spice, etc.", "ˈsiːzənd"], "absolutely": ["adv. 绝对、完全", "absolute + -ly", "completely", "ˌæbsəˈluːtli"], "perfectly": ["adv. 完美地、恰到好处", "perfect + -ly", "in a perfect way", "ˈpɝfɪktli"], "texture": ["n. 口感、质地", "拉丁 textura（编织）", "how food feels in your mouth", "ˈtɛkstʃɚ"], "ridiculous": ["adj. 离谱的（口语：好到夸张）", "ridicule(嘲笑)+ -ous", "here: unbelievably good", "rɪˈdɪkjələs"], "chewy": ["adj. 有嚼劲的、筋道", "chew(咀嚼)+ -y", "needing a lot of chewing", "ˈtʃuːi"], "cooked": ["adj. 煮好的、做熟的", "cook + -ed", "prepared by heat", "ˈkʊkt"], "meat": ["n. 肉", "古英语 mete", "animal flesh used as food", "miːt"], "tender": ["adj. 嫩的、软的", "拉丁 tener（柔软）", "soft and easy to cut or chew", "ˈtɛndɚ"], "porky": ["adj. 有猪肉味的", "pork + -y", "tasting of pork", "ˈpɔrki"], "rich": ["adj. 浓郁的、醇厚的", "古英语 rice（强大、丰盛）", "full of flavour, heavy and satisfying", "rɪtʃ"], "god": ["n. 天哪（感叹）", "古英语 god", "used to show surprise", "ɡɑd"], "wider": ["adj. 更宽的（wide 的比较级）", "wide + -er", "more wide", "ˈwaɪdɚ"], "belt": ["n. 腰带、皮带", "拉丁 balteus", "a band worn around the waist", "bɛlt"], "notice": ["v. 注意到、看到", "拉丁 notitia（知晓）", "to see or become aware of something", "ˈnoʊtɪs"], "took": ["v. 拿、解下（take 的过去式）", "take 的不规则过去式", "past of take", "tʊk"], "pants": ["n. 裤子", "法语 pantalon", "trousers", "pænts"], "gained": ["v. 增加了、长了", "gain + -ed", "put on (weight)", "ɡeɪnd"], "weight": ["n. 体重、重量", "weigh(称重)+ -t", "how heavy someone is", "weɪt"], "since": ["conj. 自从、因为", "古英语 siththan", "from a past time until now", "sɪns"], "got": ["v. 到了、得到（get 的过去式）", "get 的过去式", "past of get; arrived", "ɡɑt"], "here": ["adv. 这里", "古英语 her", "in this place", "hɪr"], "saucy": ["adj. 酱汁多的", "sauce + -y", "having a lot of sauce", "ˈsɔsi"], "wow": ["interj. 哇", "古英语 wā（惊叹）", "used to show surprise", "waʊ"], "first": ["adv. 第一次、首先", "古英语 fyrst", "at the beginning; for the first time", "fɝst"], "saw": ["v. 看到了（see 的过去式）", "see 的不规则过去式", "past of see", "sɔ"], "tomato": ["n. 西红柿", "墨西哥那瓦特语 tomatl", "a red round fruit used in cooking", "təˈmeɪtoʊ"], "thought": ["n. 想法", "think 的名词形式", "an idea in your mind", "θɔt"], "sauce": ["n. 酱汁、调味汁", "拉丁 salsa（咸的）", "a liquid served with food", "sɔs"], "thanks": ["n. 谢谢", "thank + s", "used to say you are grateful", "θæŋks"], "realized": ["v. 意识到、发现", "real(真实的)+ -ize + -ed", "came to understand something", "rɪˈlaɪzd"], "idiot": ["n. 傻瓜、蠢人", "希腊 idiotes（外行）", "a stupid person", "ˈɪdiət"], "dispersion": ["n. 分散、化开", "dis-(散开)+ spers(撒)+ -ion", "spreading something through a liquid", "dɪˈspɝʒən"], "creates": ["v. 创造、产生", "create + s", "makes something new", "kriˈeɪts"], "own": ["adj. 自己的", "古英语 agen", "belonging to oneself", "oʊn"], "spicy": ["adj. 辣的", "spice + -y", "hot-tasting because of spices", "ˈspaɪsi"], "hardly": ["adv. 几乎不、一点也不", "hard(费力)+ -ly；此处表否定", "almost not at all", "ˈhɑrdli"], "more": ["adv. 更、更多", "古英语 mara", "a greater amount", "mɔr"], "both": ["pron. 两个都", "古英语 butu", "the two together", "boʊθ"], "evenly": ["adv. 均匀地、不相上下", "even + -ly", "equally; at the same level", "ˈiːvənli"], "pick": ["v. 挑选、选", "可能源自古法语 pichier", "to choose", "pɪk"], "love": ["v. 非常喜欢、爱", "古英语 lufu", "to like something very much", "lʌv"], "experience": ["n. 体验、经历", "拉丁 experientia（试过）", "the feeling of doing something", "ɪkˈspɪriəns"], "big": ["adj. 大的、宽的", "古英语 bēag? → 北欧语", "large in size", "bɪɡ"], "produced": ["v. 生产、制作（过去分词）", "pro-(向前)+ duc(引导)+ -ed", "made or prepared", "proʊˈduːst"], "america": ["n. 美国、美洲", "人名 Amerigo Vespucci", "the United States", "əˈmɛrɪkə"], "considered": ["v. 被认为、视为", "consider + -ed", "thought of as", "kənˈsɪdɚd"], "restaurants": ["n. 餐厅（复数）", "restaurant + s；源自法语 restaurer（恢复）", "places where you buy and eat food", "rɛˈstɔrənts"], "state": ["n. 州、国家", "拉丁 status（状态）", "a region of a country, e.g. Texas", "steɪt"], "sure": ["adv. 当然、确定", "拉丁 securus（无忧）", "certainly; yes", "ʃʊr"], "okay": ["interj. 好、行", "19 世纪美语 O.K.", "all right; agreed", "oʊˈkeɪ"], "deal": ["n. 约定、成交", "古英语 dælan（分配）", "an agreement", "diːl"], "done": ["adj. 完成、成交", "do 的过去分词", "finished; agreed", "dʌn"], "ready": ["adj. 准备好的", "古英语 ræde（准备好的）", "prepared for something", "ˈreɪdi"], "texas": ["n. 得克萨斯州", "西班牙语 tejas（盟友）", "a state in the southern US", "ˈtɛksəs"], "actually": ["adv. 实际上、其实", "actual + -ly", "in fact", "ˈæktʃuəli"], "legally": ["adv. 法律上、合法地", "legal + -ly", "according to the law", "ˈliːɡəli"], "binding": ["adj. 有约束力的", "bind(绑)+ -ing", "that must be obeyed by law", "ˈbaɪndɪŋ"], "contract": ["n. 合同、契约", "拉丁 contrahere（拉到一起）", "a legal agreement", "ˈkɑntrækt"], "food": ["n. 食物", "古英语 foda", "things people eat", "fuːd"], "feels": ["v. 感觉起来像", "feel + s", "seems like", "fiːlz"], "cheat": ["n./v. 作弊、开挂", "古法语 eschier（逃避）", "cheat code = a shortcut that makes things too easy", "tʃiːt"], "code": ["n. 代码、密码", "拉丁 codex（册子）", "a set of rules or symbols", "koʊd"], "every": ["adj. 每一个", "古英语 æfre ælc", "each one of a group", "ˈɛvəri"], "single": ["adj. 单个的、每一个", "拉丁 singulus（单个）", "one only", "ˈsɪŋɡəl"], "thing": ["n. 事情、东西", "古英语 thing（集会、事物）", "an object or an idea", "θɪŋ"], "level": ["n. 水平、层级", "拉丁 libella（小天平）", "a standard of quality", "ˈlɛvəl"], "turn": ["v. 转、调到", "拉丁 tornare（转）", "to change or move something", "tɝn"], "city": ["n. 城市", "拉丁 civitas（公民团体）", "a large town", "ˈsɪti"], "famous": ["adj. 有名的", "fame + -ous", "known by many people", "ˈfeɪməs"], "particular": ["adj. 特定的、某一种", "拉丁 particularis（部分的）", "one specific one", "pɚˈtɪkjəlɚ"], "spice": ["n. 香料", "拉丁 species（种类）", "a plant substance used to flavour food", "spaɪs"], "beloved": ["adj. 深受喜爱的", "be- + loved", "loved very much", "bɪˈlʌvd"], "feared": ["v. 被害怕", "fear + -ed", "causing people to be afraid", "fɪrd"], "tingling": ["adj. 发麻的、麻的", "tingle(刺痛发麻)+ -ing", "a light prickling feeling", "ˈtɪŋɡlɪŋ"], "numbing": ["adj. 麻酥酥的、使麻木的", "numb(麻木)+ -ing", "making you lose feeling", "ˈnʌmɪŋ"], "qualities": ["n. 特性、口感特质", "quality + 复数", "features or characteristics", "ˈkwɑlətiz"], "guys": ["n. 兄弟们、你们（guy 复数）", "guy 的复数", "males or people, used as a friendly address", "ɡaɪz"], "grab": ["v. 抓、拿", "古英语 grabbian", "to take something quickly", "ɡræb"], "grabbing": ["v. 拿、抓（进行式）", "grab + b + ing", "taking something", "ˈɡræbɪŋ"], "grabbed": ["v. 拿了（过去式）", "grab + b + ed", "took something", "ˈɡræbd"], "hygiene": ["n. 卫生、清洁护理", "希腊 hygieia（健康）", "keeping yourself and things clean", "haɪˈdʒiːn"], "essentials": ["n. 必需品（复数）", "essence(本质)+ -ial + s", "the basic things you really need", "ɪˈsɛnʃəlz"], "obviously": ["adv. 显然、很明显", "obvious(明显)+ -ly", "in a way that is easy to see", "ˈɑbviəsli"], "already": ["adv. 已经", "all + ready（万事齐备）", "before now", "ɔlˈrɛdi"], "told": ["v. 告诉了（tell 的过去式）", "tell 的不规则过去式", "past of tell", "toʊld"], "few": ["adj. 几个、一些", "古英语 feawe", "a small number of", "fjuː"], "damn": ["interj. 该死、我去", "拉丁 damnare（判罪）", "used to show annoyance", "dæm"], "basketball": ["n. 篮球", "basket(篮)+ ball(球)", "a game played with a ball and a hoop", "ˈbæskətbɔl"], "star": ["n. 明星、星星", "古英语 steorra", "a famous person; a star in the sky", "stɑr"], "charcoal": ["n. 炭、活性炭", "char(烧焦)+ coal(煤)", "a black substance used to clean teeth", "ˈtʃɑrkoʊl"], "easier": ["adj. 更容易的", "easy 的比较级", "more easy", "ˈiːziɚ"], "recording": ["v. 录像、录制", "record + -ing", "filming or taping", "rɪˈkɔrdɪŋ"], "whispering": ["v. 低声说话", "whisper + -ing", "speaking very softly", "ˈwɪspɚɪŋ"], "comfortable": ["adj. 自在的、舒服的", "comfort(安慰)+ -able", "feeling relaxed, not nervous", "ˈkɑmfɚtəbəl"], "embarrassed": ["adj. 尴尬的", "em- + 拉丁 barra(阻碍)", "feeling shy or awkward", "ɪmˈbærəst"], "wash": ["n./v. 洗；body wash=沐浴露", "古英语 wæscan", "to clean with water", "wɑʃ"], "crews": ["n. 伙伴们、团队（crew 复数）", "crew(一队人)+ s", "groups of people working together", "kruːz"], "between": ["prep. 在…之间", "古英语 betweonum", "in the space or choice separating two things", "bɪˈtwiːn"], "dove": ["n. 多芬（品牌名）；鸽子", "古英语 dufan", "a soap brand; a kind of bird", "doʊv"], "butter": ["n. 黄油、乳木果油", "古英语 butere", "a soft fatty food made from cream", "ˈbʌtɚ"], "throw": ["v. 扔、丢进去", "古英语 thrawan", "to put something somewhere quickly", "θroʊ"], "cart": ["n. 购物车", "古英语 cræt", "a small vehicle for carrying shopping", "kɑrt"], "basket": ["n. 篮子", "古法语 basket", "a container you carry by hand", "ˈbæskɪt"], "whatever": ["pron. 随便什么", "what + ever", "anything at all; it doesn't matter", "wətˈɛvɚ"], "call": ["v. 叫、称呼", "古诺斯语 kalla", "to name something", "kɔl"], "boom": ["interj. 看这个、砰", "拟声词", "used when showing something cool", "buːm"], "cashmere": ["n. 羊绒", "源自克什米尔地名 Kashmir", "very soft fine wool", "ˈkæʃmɪr"], "coconut": ["n. 椰子", "coco + nut", "a large tropical nut with white flesh", "ˈkoʊkənʌt"], "mix": ["v. 混合", "拉丁 miscere", "to put things together", "mɪks"], "shoot": ["interj. 哎呀", "shit 的婉转说法", "used to show mild annoyance", "ʃuːt"], "dropped": ["v. 掉了", "drop + p + ed", "let something fall", "ˈdrɑpt"], "smelling": ["v. 闻起来", "smell + -ing", "having a particular smell", "ˈsmɛlɪŋ"], "cinnamon": ["n. 肉桂", "拉丁 cinnamomum", "a sweet spicy bark used in baking", "ˈsɪnəmən"], "roll": ["n. 卷；cinnamon roll=肉桂卷", "拉丁 rotula（小轮）", "something rolled up, like a sweet bun", "roʊl"], "smell": ["v. 闻、有气味", "古英语 smelan", "to have or notice an odour", "smɛl"], "test": ["v. 测试", "拉丁 testum（陶罐，检验用）", "to try something to see if it works", "tɛst"], "brown": ["adj. 棕色的", "古英语 brūn", "the colour of wood or coffee", "braʊn"], "sugar": ["n. 糖", "拉丁 saccharum", "the sweet white substance used in food", "ˈʃʊɡɚ"], "vanilla": ["n. 香草", "西班牙语 vainilla（小豆荚）", "a sweet flavour from a tropical orchid", "vəˈnɪlə"], "wait": ["v. 等等、等", "古法语 waitier", "to stay until something happens", "weɪt"], "check": ["v. 检查、看一下", "古法语 eschec", "to look at something to make sure", "tʃɛk"], "phone": ["n. 手机", "telephone 的缩写", "a mobile telephone", "foʊn"], "fast": ["adv. 快速地", "古英语 fæst（牢固、紧）", "quickly", "fɑst"], "rolling": ["v. 继续录、开拍", "roll + -ing（摄像机滚动）", "keeping the camera recording", "ˈroʊlɪŋ"], "routine": ["n. 流程、习惯动作", "法语 route（路线）", "the usual way you do things", "ruːˈtiːn"], "scrub": ["n. 磨砂膏", "古英语 scrobbian（用力擦）", "a product that cleans by rubbing", "skrʌb"], "excited": ["adj. 兴奋的", "excite + -ed", "very happy and eager", "ɪkˈsaɪtɪd"], "lotion": ["n. 润肤乳", "拉丁 lotio（洗涤）", "a liquid you rub on your skin", "ˈloʊʃən"], "vaseline": ["n. 凡士林", "品牌名 Vaseline", "a jelly-like oil for dry skin", "ˈvæzəlaɪn"], "protein": ["n. 蛋白质", "希腊 protos（第一、最重要）", "a nutrient that builds muscle", "ˈproʊtiːn"], "shake": ["n. 奶昔", "古英语 sceacan（摇）", "a drink made by shaking milk with flavours", "ʃeɪk"], "smacks": ["v. 太绝了（口语：好吃/好喝）", "smack + s", "here: tastes amazing", "smæks"], "though": ["adv. 不过、却", "古英语 theah", "used to add a contrasting point", "ðoʊ"], "dang": ["interj. 该死", "damn 的婉转说法", "used to show mild annoyance", "dæŋ"], "disappeared": ["v. 消失了", "dis-(不)+ appear(出现)+ -ed", "went out of sight", "ˌdɪsəˈpɪrd"], "rebuying": ["v. 再买", "re-(再)+ buy(买)+ -ing", "buying something again", "riˈbaɪɪŋ"], "pairing": ["v. 搭配", "pair + -ing", "using two things together", "ˈpɛrɪŋ"], "opposite": ["adj. 对面的", "拉丁 opponere（对着放）", "on the other side facing something", "əˈpɑzɪt"], "meats": ["n. 肉类（复数）", "meat + s", "the meat section of a store", "miːts"], "mad": ["adj. 生气的、气疯", "古英语 gemæd（发狂）", "angry or annoyed", "mæd"], "why": ["adv. 为什么", "古英语 hwy", "for what reason", "waɪ"], "open": ["v. 打开", "古英语 openian", "to remove a cover or lid", "ˈoʊpən"], "mixed": ["adj. 混合的", "mix + -ed", "made of several kinds together", "mɪkst"], "berry": ["n. 浆果", "古英语 berie", "a small soft fruit", "ˈbɛri"], "recommend": ["v. 推荐", "re- + commend(称赞)", "to say something is good", "ˌrɛkəˈmɛnd"], "concludes": ["v. 结束、到此为止", "con- + clude(关闭)", "ends, finishes", "kənˈkluːdz"], "pickup": ["n. 采购、取货", "pick + up", "the act of buying and taking things", "ˈpɪkʌp"], "today": ["adv. 今天", "to + 古英语 dæg（日）", "on this day", "təˈdeɪ"], "snack": ["n. 零食", "荷兰语 snacken（咬一口）", "a small amount of food between meals", "snæk"], "movies": ["n. 电影院、电影", "movie + s", "films, or the cinema", "ˈmuːviz"], "popcorn": ["n. 爆米花", "pop(爆)+ corn(玉米)", "corn that pops when heated", "ˈpɑpkɔrn"], "tastes": ["v. 尝起来", "taste + s", "has a particular flavour", "teɪsts"], "weird": ["adj. 奇怪的、怪怪的", "古英语 wyrd（命运）", "strange, not normal", "wɪrd"], "usually": ["adv. 通常", "usual(平常)+ -ly", "most of the time", "ˈjuːʒuəli"], "put": ["v. 放", "古英语 putian", "to place something somewhere", "pʊt"], "funny": ["adj. 有趣的、好笑", "fun + n + -y", "making you laugh", "ˈfʌni"], "hopefully": ["adv. 希望", "hopeful(抱有希望的)+ -ly", "used to say you hope so", "ˈhoʊpfəli"], "mic": ["n. 麦克风", "microphone 的缩写", "a device that picks up sound", "mɪk"], "hear": ["v. 听见", "古英语 hieran", "to notice sounds with your ears", "hɪr"], "dragon": ["n. 龙", "希腊 drakon", "a big imaginary creature with wings", "ˈdræɡən"], "tomorrow": ["adv. 明天", "to + morrow(次日)", "the day after today", "təˈmɔroʊ"], "dropping": ["v. 发布、投放", "drop + p + -ing", "here: publishing new videos", "ˈdrɑpɪŋ"], "bangers": ["n. 硬核好内容（口语）", "bang(猛击)+ -er + s", "very good songs or videos", "ˈbæŋɚz"], "thrift": ["adj. 二手的、节俭的", "古诺斯语 thrifask（兴旺）", "thrift store = a second-hand shop", "θrɪft"], "store": ["n. 商店", "古法语 estorer（备货）", "a shop", "stɔr"], "knew": ["v. 知道（know 的过去式）", "know 的不规则过去式", "past of know", "nuː"], "drinks": ["n. 饮料（复数）", "drink + s", "things you drink", "drɪŋks"], "car": ["n. 车", "拉丁 carrus", "a road vehicle", "kɑr"], "ten": ["num. 十", "古英语 tien", "the number 10", "tɛn"], "sex": ["n. 性", "拉丁 sexus", "sexual activity", "sɛks"], "say": ["v. 说", "古英语 secgan", "to speak words", "seɪ"], "hit": ["v. 点（点赞）", "古诺斯语 hitta", "to click or press", "hɪt"], "subscribe": ["v. 订阅、关注", "sub-(在下)+ scribe(写)", "to follow a channel", "səbˈskraɪb"], "thousand": ["num. 千", "古英语 thusend", "the number 1000", "ˈθaʊzənd"], "likes": ["n. 赞（复数）", "like + s", "the thumbs-up counts on a post", "laɪks"], "trip": ["n. 旅行", "古法语 triper", "a journey", "trɪp"], "fiji": ["n. 斐济", "岛国名", "Fiji, an island country in the Pacific", "ˈfiːdʒiː"], "full": ["adj. 满的", "古英语 full", "holding as much as possible", "fʊl"], "camera": ["n. 相机", "拉丁 camera（房间）", "a device for taking video or photos", "kəˈmɛrə"], "counter": ["n. 柜台", "古法语 comptoir", "the place where you pay in a shop", "ˈkaʊntɚ"], "found": ["v. 找到了（find 的过去式）", "find 的不规则过去式", "past of find", "faʊnd"], "seven": ["num. 七", "古英语 seofon", "the number 7", "ˈsɛvən"], "dollars": ["n. 美元（复数）", "dollar + s", "US money", "ˈdɑlɚz"], "crazy": ["adj. 疯狂的、离谱", "craze(狂热)+ -y", "wild, unbelievable", "ˈkreɪzi"], "y'all": ["= you all 你们（口语）", "you + all 的缩合", "you all (informal, southern US)", "jɔl"]};
+const dictBox = document.getElementById('dict');
+const dWord = document.getElementById('dWord'), dPhon = document.getElementById('dPhon'),
+      dMean = document.getElementById('dMean'), dEn = document.getElementById('dEn'),
+      dRoot = document.getElementById('dRoot'), dChips = document.getElementById('dChips');
+function hideDict(){ dictBox.classList.remove('show'); }
+const pillBox = document.getElementById('pill');
+document.getElementById('pillX').addEventListener('click', function(e){
+  e.stopPropagation();
+  pillBox.classList.add('hide');
+  try{ sessionStorage.setItem('shc_pill_off', '1'); }catch(err){}
+});
+try{ if(sessionStorage.getItem('shc_pill_off') === '1'){ pillBox.classList.add('hide'); } }catch(err){}
+pillBox.addEventListener('click', function(){ showTip('开发者 lipan', '本页面仅限本人使用，请勿转发'); });
+function lookup(raw){
+  const k0 = (raw || '').toLowerCase().replace(/[^a-z'-]/g,'');
+  const k1 = k0.replace(/'s$/,'');
+  return DICT[k0] || DICT[k1] || DICT[k0.replace(/s$/,'')] || null;
+}
+function showDict(raw){
+  const w = (raw || '').replace(/[^A-Za-z'-]/g,'');
+  const e = lookup(w);
+  dWord.textContent = w;
+  dPhon.textContent = (e && e[3]) ? '/' + e[3] + '/' : '';
+  dMean.textContent = e ? e[0] : '词库里暂时没有这个词';
+  dEn.innerHTML = (e && e[2]) ? '<em>英文释义</em>' + e[2] : '';
+  dRoot.innerHTML = e ? '<i>词根 / 来路</i>' + e[1] : '<i>提示</i>点句子里蓝色高亮的短语块';
+  dChips.innerHTML = '';
+  dictBox.classList.add('show');
+}
+function showPhraseCard(phrase, mean, words){
+  dWord.textContent = phrase;
+  dPhon.textContent = '';
+  dMean.textContent = mean || '';
+  dEn.innerHTML = '';
+  dRoot.innerHTML = '<i>提示</i>点下面任一个词，可以单独查它的释义、音标和词根';
+  dChips.innerHTML = '';
+  (words || []).forEach(function(x){
+    const b = document.createElement('span');
+    b.className = 'chip';
+    b.textContent = x;
+    b.addEventListener('click', function(ev){ ev.stopPropagation(); showDict(x); speak(x, 0.78); });
+    dChips.appendChild(b);
+  });
+  dictBox.classList.add('show');
+}
+document.getElementById('dClose').addEventListener('click', hideDict);
+document.getElementById('dSpeak').addEventListener('click', function(){ speak(dWord.textContent, 0.78); });
+
+function stopAllPlay(){
+  hideStartHint();
+  if(playing){
+    playing = false; stopSpeak(); clearPlaying();
+    btnAll.textContent = '\u25b6 播放全文'; btnAll.classList.remove('on');
+  }
+}
+
+document.addEventListener('click', function(e){
+  const w = e.target.closest('.w');
+  const h = e.target.closest('.hl');
+  if(h){
+    stopAllPlay();
+    const p = h.getAttribute('data-p') || h.textContent;
+    const m = h.getAttribute('data-m') || '';
+    const words = (p.match(/[A-Za-z][A-Za-z'-]*/g) || []).filter(function(x){ return !!lookup(x); });
+    if(words.length > 1){ showPhraseCard(p, m, words); speak(p, null); return; }
+    showDict(words[0] || p); speak(p, null);
+    return;
+  }
+  if(w){
+    const raw = w.textContent;
+    if(!/[A-Za-z]/.test(raw)) return;
+    stopAllPlay();
+    showDict(raw);
+    speak(raw.replace(/[^A-Za-z'-]/g,''), 0.78);
+  }
+});
+
+/* 全文文章视图 */
+const artBox = document.getElementById('article');
+const aTitle = document.getElementById('aTitle'), aBody = document.getElementById('aBody');
+function openArticle(){
+  const a = ARTICLES[curIdx];
+  aTitle.textContent = a.title;
+  const sents = a.list.map(function(x){ return x.en; });
+  const paras = [];
+  let buf = [];
+  for(let i = 0; i < sents.length; i++){
+    buf.push(sents[i]);
+    const last = sents[i];
+    const closed = /[.?!"']\s*$/.test(last);
+    if((closed && buf.length >= 2) || buf.length >= 5){ paras.push(buf.join(' ')); buf = []; }
+  }
+  if(buf.length) paras.push(buf.join(' '));
+  aBody.innerHTML = paras.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('');
+  artBox.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+document.getElementById('btnArticle').addEventListener('click', function(){ stopAllPlay(); openArticle(); });
+document.getElementById('aClose').addEventListener('click', function(){
+  artBox.classList.remove('show'); document.body.style.overflow = '';
+});
+document.getElementById('aCopy').addEventListener('click', function(){
+  const a = ARTICLES[curIdx];
+  const txt = a.title + '\n\n' + a.list.map(function(x){ return x.en; }).join(' ');
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ showTip('已复制', '整篇英文已复制到剪贴板'); }); }
+});
+
+/* 文章切换 */
+const artSel = document.getElementById('artSel');
+ARTICLES.forEach(function(a, i){
+  const o = document.createElement('option');
+  o.value = String(i); o.textContent = a.title;
+  artSel.appendChild(o);
+});
+function applyArticle(i){
+  curIdx = i;
+  corpus = ARTICLES[curIdx].list;
+  if(artSel.value !== String(i)) artSel.value = String(i);
+  stopAllPlay(); hideDict();
+  renderArticle();
+  document.getElementById('mainTitle').textContent = ARTICLES[curIdx].title + ' · 英语跟读';
+  document.getElementById('mainSub').textContent =
+    ARTICLES[curIdx].list.length + ' 句口语拆句 · 点词听发音，点高亮看释义';
+  cntShow();
+}
+artSel.addEventListener('change', function(){
+  applyArticle(Number(artSel.value) || 0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+let indexInited = false;
+/* 朗读次数：本地存一份，远程再存一份，显示取两者最大；远程报错一律忽略 */
+const CNT_NS = 'doubao-shadowing';
+const cntRemote = {};
+function cntLocal(id){
+  try{ return Number(localStorage.getItem('shc_' + id) || 0) || 0; }catch(e){ return 0; }
+}
+function cntAdd(id){
+  const v = cntLocal(id) + 1;
+  try{ localStorage.setItem('shc_' + id, String(v)); }catch(e){}
+  return v;
+}
+function cntFetch(id, hit){
+  return new Promise(function(resolve){
+    let done = false;
+    const timer = setTimeout(function(){ if(!done){ done = true; resolve(null); } }, 4000);
+    try{
+      const url = 'https://abacus.jasoncameron.dev/' + (hit ? 'hit' : 'get') + '/' + CNT_NS + '/' + id;
+      fetch(url).then(function(r){ return r.json(); }).then(function(j){
+        if(done) return;
+        done = true; clearTimeout(timer);
+        const v = Number(j && j.value);
+        if(isFinite(v) && v >= 0){ cntRemote[id] = Math.max(cntRemote[id] || 0, v); resolve(cntRemote[id]); }
+        else { resolve(null); }
+      }).catch(function(){ if(!done){ done = true; clearTimeout(timer); resolve(null); } });
+    }catch(e){ clearTimeout(timer); resolve(null); }
+  });
+}
+function cntTotal(id){ return Math.max(cntLocal(id), cntRemote[id] || 0); }
+function cntShow(){
+  const el = document.getElementById('count');
+  if(!el) return;
+  el.textContent = String(cntTotal(ARTICLES[curIdx].id));
+}
+function cntBump(){
+  const id = ARTICLES[curIdx].id;
+  cntAdd(id);
+  cntShow();
+  cntFetch(id, true).then(function(){ cntShow(); });
+}
+
+/* 进来先拉远程次数，再挑播放次数最少的那篇（并列随机） */
+Promise.all(ARTICLES.map(function(a){ return cntFetch(a.id, false); })).then(function(){
+  const counts = ARTICLES.map(function(a){ return cntTotal(a.id); });
+  const min = Math.min.apply(null, counts);
+  const pool = [];
+  counts.forEach(function(c, i){ if(c === min) pool.push(i); });
+  const idx = pool[Math.floor(Math.random() * pool.length)];
+  if(!indexInited || idx !== curIdx){ indexInited = true; applyArticle(idx); }
+  cntShow();
+  autoPlay();
+}).catch(function(){ cntShow(); autoPlay(); });
 </script>
 </body>
 </html>
