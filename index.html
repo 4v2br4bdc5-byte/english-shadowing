@@ -3,145 +3,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>身体部位英语跟读</title>
+<title>雪天出门保暖穿搭 · 英语跟读</title>
 <style>
-* {box-sizing: border-box; margin: 0; padding: 0;}
-body {padding: 30px; font-family: "Microsoft Yahei", sans-serif; background: #f8f9fa;}
-h2 {text-align: center; color: #222; margin-bottom: 30px;}
-.sentence-box {background: #fff; padding: 16px; border-radius: 10px; margin: 12px 0; box-shadow: 0 2px 8px #00000010;}
-.en-text {font-size: 18px; line-height: 2; margin-bottom: 8px;}
-.word {cursor: pointer; color: #007bff; border-bottom: 1px dashed #88bbff; transition: all 0.2s;}
-.word:hover {color: #0056b3; background: #f0f7ff;}
-.cn-text {color: #666; font-size: 15px; margin-bottom:10px;}
-.play-btn {padding:4px 10px; cursor:pointer; background:#2288dd; color:#fff; border:none; border-radius:6px;}
-/* 词典弹窗 */
-#dictTip {
-  position: fixed;
-  top: 30px;
-  left: 30px;
-  background: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px #00000020;
-  z-index: 9999;
-  display: none;
-  min-width: 260px;
-}
-.tip-close {
-  float: right;
-  cursor: pointer;
-  font-size: 20px;
-  color: #999;
-  margin-top: -8px;
-}
-.tip-word {font-size: 22px; font-weight: bold; color: #222;}
-.tip-ph {color: #666; margin: 6px 0;}
-.tip-mean {color: #333; line-height: 1.6;}
+  :root{
+    --ink:#1f2a37;
+    --ink-soft:#5b6b7c;
+    --hl:rgba(120,190,170,.28);
+    --card:rgba(255,255,255,.86);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:#dfeaf5;
+    min-height:100vh;
+    padding:0 0 96px;
+  }
+  /* ===== 两张背景图，自动缓慢切换 ===== */
+  .bg{position:fixed;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;transition:opacity 2.5s ease;z-index:-2;}
+  .bg1{opacity:1;}
+  .bg2{opacity:0;}
+  .bg2.on{opacity:1;}
+  .veil{position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.62) 34%,rgba(255,255,255,.80) 70%,rgba(255,255,255,.90) 100%);}
+
+  header{
+    position:sticky;top:0;z-index:20;
+    padding:14px 16px 12px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.72));
+    border-bottom:1px solid rgba(31,42,55,.08);
+  }
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:.4px;font-weight:700;}
+  .sub{font-size:12.5px;color:var(--ink-soft);margin:0;}
+  .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .tool{
+    font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(31,42,55,.14);
+    background:rgba(255,255,255,.9);color:var(--ink);cursor:pointer;
+  }
+  .tool.off{opacity:.55;}
+  .tool.on{background:#1f2a37;color:#fff;border-color:#1f2a37;}
+  .tool.primary{background:#2e9c7c;color:#fff;border-color:#2e9c7c;font-weight:600;}
+  .card.playing{border-color:rgba(46,156,124,.85);box-shadow:0 0 0 2px rgba(46,156,124,.22),0 12px 30px -14px rgba(31,42,55,.5);}
+
+  main{padding:14px 13px 0;max-width:760px;margin:0 auto;}
+  .card{
+    position:relative;background:var(--card);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:18px;padding:14px 14px 12px;margin:0 0 12px;
+    box-shadow:0 10px 26px -14px rgba(31,42,55,.45),0 2px 6px rgba(31,42,55,.05);
+  }
+  .num{font-size:11px;color:var(--ink-soft);font-weight:700;letter-spacing:.6px;opacity:.8;}
+  .en{font-size:19px;line-height:1.62;margin:6px 0 6px;font-weight:600;}
+  .en .w{border-radius:5px;padding:0 1px;cursor:pointer;}
+  .en .w:active{background:rgba(120,190,170,.35);}
+  .en .hl{background:var(--hl);border-radius:7px;padding:1px 5px;margin:0 1px;cursor:pointer;}
+  .en .hl:active{background:rgba(120,190,170,.5);}
+  .cn{font-size:14px;line-height:1.7;color:var(--ink-soft);margin:0 0 8px;}
+  .cn.hidden{display:none;}
+  .play{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;
+    padding:6px 12px;border-radius:999px;border:1px solid rgba(31,42,55,.14);
+    background:rgba(255,255,255,.95);cursor:pointer;color:var(--ink);
+  }
+  .play:active{transform:scale(.96);}
+
+  /* 释义浮层 */
+  #tip{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);
+    z-index:40;max-width:88vw;padding:12px 16px;border-radius:16px;
+    background:rgba(31,42,55,.94);color:#fff;font-size:14px;line-height:1.5;
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+    box-shadow:0 14px 34px -12px rgba(0,0,0,.5);
+  }
+  #tip.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #tip b{display:block;font-size:15px;margin-bottom:3px;color:#d7f5e9;}
+  footer{max-width:760px;margin:6px auto 0;padding:0 16px;font-size:11.5px;color:var(--ink-soft);text-align:center;}
 </style>
 </head>
 <body>
-<h2>身体部位英语跟读</h2>
-<div id="list"></div>
-<!-- 单词词典弹窗 -->
-<div id="dictTip">
-  <span class="tip-close">×</span>
-  <div class="tip-word" id="wName"></div>
-  <div class="tip-ph" id="wPh"></div>
-  <div class="tip-mean" id="wMean"></div>
-</div>
+<div class="bg bg1" id="bgA"></div>
+<div class="bg bg2" id="bgB"></div>
+<div class="veil"></div>
+
+<header>
+  <h1>雪天出门保暖穿搭 · 英语跟读</h1>
+  <p class="sub">23 句口语拆句 · 点词听发音，点高亮看释义</p>
+  <div class="tools">
+    <button class="tool primary" id="btnAll">▶ 播放全文</button>
+    <button class="tool" id="btnCn">隐藏中文</button>
+    <button class="tool" id="btnBg">切换背景</button>
+    <button class="tool" id="btnSlow">慢速</button>
+  </div>
+</header>
+
+<main id="list"></main>
+<footer>点单词 → 读单词 · 点高亮短语 → 看释义并朗读 · 播放键 → 整句跟读</footer>
+<div id="tip"></div>
+
 <script>
-// 语料，后面你可以继续追加
+const BG1 = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KrbGbrHTioF2y8xXMjhcVtYhnCd";
+const BG2 = "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N54BbGb1zoqC5WxvKuUcOVBBndh";
+document.getElementById('bgA').style.backgroundImage = 'url("' + BG1 + '")';
+document.getElementById('bgB').style.backgroundImage = 'url("' + BG2 + '")';
+
 const corpus = [
-  {
-    en: "This is my head.",
-    cn: "这是我的头。"
-  },
-  {
-    en: "This is my eye.",
-    cn: "这是我的眼睛。"
-  },
-  {
-    en: "This is my ear.",
-    cn: "这是我的耳朵。"
-  },
-  {
-    en: "This is my mouth.",
-    cn: "这是我的嘴巴。"
-  },
-  {
-    en: "This is my hand.",
-    cn: "这是我的手。"
-  }
+ {n:1,  en:"So now let's start off with the head.", cn:"那么现在让我们从头部开始吧。", hi:[["now let's start off with","现在让我们从……开始"],["head","头"]]},
+ {n:2,  en:"What do you wear to cover your head and your ears?", cn:"你会穿戴什么来遮盖你的头和耳朵呢？", hi:[["wear to cover","穿戴什么来遮盖"],["ears","耳朵"]]},
+ {n:3,  en:"Well, I am wearing a hat, a winter hat.", cn:"嗯，我戴着一顶帽子，一顶冬帽。", hi:[["wearing","戴着"],["winter","冬天的"]]},
+ {n:4,  en:"And you can also wear a beanie,", cn:"你也可以戴一顶无檐便帽，", hi:[["wear a beanie","戴无檐便帽"]]},
+ {n:5,  en:"which is a different type of hat, but it won't cover your ears.", cn:"那是另一种类型的帽子，但它盖不住你的耳朵。", hi:[["type of hat","帽子的类型"]]},
+ {n:6,  en:"And now, moving on to the neck.", cn:"现在，接着说脖子的部分。", hi:[["moving on to","接下来讲"],["neck","脖子"]]},
+ {n:7,  en:"I am wearing a scarf, a winter scarf.", cn:"我围着一条围巾，一条冬季围巾。", hi:[["scarf","围巾"]]},
+ {n:8,  en:"And this is a pink and furry scarf,", cn:"这是一条粉红色毛茸茸的围巾，", hi:[["pink and furry scarf","粉红色毛茸茸的围巾"]]},
+ {n:9,  en:"and it'll keep my neck nice and warm.", cn:"它能让我的脖子保持暖和舒适。", hi:[["it'll keep","它会让"],["nice and warm","暖暖的、舒服的"]]},
+ {n:10, en:"And next up is my winter coat or jacket.", cn:"接下来是我的冬装外套或夹克。", hi:[["next up is","接下来是"],["winter coat or jacket","冬装外套或夹克"]]},
+ {n:11, en:"I would never go outside without a winter coat,", cn:"没有穿冬装外套我是绝对不会出门的，", hi:[["go outside","出门"],["without","没有"]]},
+ {n:12, en:"because it keeps my body nice and warm.", cn:"因为它能让我的身体保持暖和舒适。", hi:[["keeps my body nice and warm","让我的身体保持暖和"]]},
+ {n:13, en:"And under my coat, I have a sweater.", cn:"在我的外套里面，我穿了一件毛衣。", hi:[["under my coat","在外套里面"],["sweater","毛衣"]]},
+ {n:14, en:"And when I go outside and when I play in the snow,", cn:"当我出门在雪地里玩耍的时候，", hi:[["snow","雪"]]},
+ {n:15, en:"I like to wear multiple layers.", cn:"我喜欢穿多层衣服。", hi:[["wear multiple layers","穿多层衣服"]]},
+ {n:16, en:"That way, if I get too hot playing in the snow, I can just take my coat off", cn:"这样如果我在雪地里玩得太热，我就能脱掉外套，", hi:[["get too hot playing","玩得太热"],["take my coat off","脱掉外套"]]},
+ {n:17, en:"and stay nice and warm.", cn:"并且保持暖和舒适。", hi:[["stay nice and warm","保持暖和舒适"]]},
+ {n:18, en:"And next, I have two layers of leggings,", cn:"接下来，我穿了两层紧身裤，", hi:[["have two layers of leggings","穿了两层紧身裤"]]},
+ {n:19, en:"because I want to protect my legs from the cold.", cn:"因为我想保护我的腿不受冻。", hi:[["want to protect","想保护"],["cold","寒冷"]]},
+ {n:20, en:"And lastly, you always need a pair of winter boots.", cn:"最后，你总是需要一双冬靴。", hi:[["lastly","最后"],["always need a pair of winter boots","总是需要一双冬靴"]]},
+ {n:21, en:"I am wearing black winter boots,", cn:"我穿着黑色的冬靴，", hi:[["am wearing black winter boots","穿着黑色冬靴"]]},
+ {n:22, en:"and when I walk in the snow, these are water resistant,", cn:"当我在雪地里走时，这双鞋是防水的，", hi:[["water resistant","防水的"]]},
+ {n:23, en:"so the water won't penetrate into the boots, and my feet won't get wet or cold.", cn:"所以水不会渗进靴子里，我的脚也不会弄湿或受冻。", hi:[["water won't penetrate","水不会渗进去"],["get wet or cold","弄湿或受凉"]]}
 ];
-// 本地词典
-const dict = {
-  "this": {"phonetic": "/ðɪs/", "mean": "pron. 这，这个"},
-  "is": {"phonetic": "/ɪz/", "mean": "v. 是"},
-  "my": {"phonetic": "/maɪ/", "mean": "adj. 我的"},
-  "head": {"phonetic": "/hed/", "mean": "n. 头，头部"},
-  "eye": {"phonetic": "/aɪ/", "mean": "n. 眼睛"},
-  "ear": {"phonetic": "/ɪə(r)/", "mean": "n. 耳朵"},
-  "mouth": {"phonetic": "/maʊθ/", "mean": "n. 嘴巴，口腔"},
-  "hand": {"phonetic": "/hænd/", "mean": "n. 手"}
-};
-const tip = document.getElementById("dictTip");
-const wName = document.getElementById("wName");
-const wPh = document.getElementById("wPh");
-const wMean = document.getElementById("wMean");
-// 播放整句（影子跟读）
-function playSentence(text) {
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "en-US";
-  speechSynthesis.speak(utter);
+
+const tip = document.getElementById('tip');
+let tipTimer = null;
+function showTip(head, mean){
+  tip.innerHTML = '<b>' + head + '</b>' + mean;
+  tip.classList.add('show');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tip.classList.remove('show'), 2600);
 }
-function renderList() {
-  const wrap = document.getElementById("list");
-  corpus.forEach(item => {
-    const box = document.createElement("div");
-    box.className = "sentence-box";
-    let enHtml = "";
-    const words = item.en.split(" ");
-    words.forEach(raw => {
-      let pureWord = raw.replace(/[^a-zA-Z]/g, "").toLowerCase();
-      enHtml += `<span class="word" data-word="${pureWord}">${raw} </span>`;
+
+let slow = false;
+let usVoice = null, voiceList = [], voiceIdx = 0;
+const PREFER = ['Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Guy','Microsoft Zira','Microsoft Christopher','Microsoft Michelle','Samantha','Alex','Ava','Allison','Karen','Daniel'];
+function collectVoices(){
+  const all = speechSynthesis.getVoices() || [];
+  const en = all.filter(function(v){ const l = (v.lang||'').toLowerCase().replace('_','-'); return l.indexOf('en') === 0; });
+  const us = en.filter(function(v){ const l = (v.lang||'').toLowerCase().replace('_','-'); return l.indexOf('en-us') === 0; });
+  voiceList = (us.length ? us : en).slice();
+  let best = null;
+  PREFER.forEach(function(p){ if(!best){ best = voiceList.find(function(v){ return v.name.indexOf(p) >= 0; }) || null; } });
+  if(!best) best = voiceList[0] || null;
+  usVoice = best;
+  voiceIdx = Math.max(0, voiceList.indexOf(best));
+}
+if('speechSynthesis' in window){
+  collectVoices();
+  if(speechSynthesis.addEventListener){ speechSynthesis.addEventListener('voiceschanged', collectVoices); }
+  else { speechSynthesis.onvoiceschanged = collectVoices; }
+}
+function speak(text, rate, cb){
+  if(!('speechSynthesis' in window)) { showTip('这个浏览器不支持朗读', '建议用 Chrome / Safari / Edge 打开'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  if(usVoice) { u.voice = usVoice; }
+  u.rate = rate || (slow ? 0.72 : 0.92);
+  u.pitch = 1;
+  if(cb) { u.onend = cb; u.onerror = cb; }
+  speechSynthesis.speak(u);
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function wrapWords(text){
+  return text.split(/(\s+)/).map(tok => {
+    if(/^\s+$/.test(tok)) return tok;
+    return '<span class="w">' + esc(tok) + '</span>';
+  }).join('');
+}
+
+function buildEn(en, his){
+  const parts = [];
+  let cursor = 0;
+  const positions = [];
+  his.slice().sort((a,b) => en.indexOf(a[0]) - en.indexOf(b[0])).forEach(h => {
+    let i = en.indexOf(h[0], cursor);
+    if(i >= 0){ positions.push({start:i, end:i + h[0].length, phrase:h[0], mean:h[1]}); cursor = i + h[0].length; }
+  });
+  cursor = 0;
+  positions.forEach(p => {
+    parts.push(wrapWords(en.slice(cursor, p.start)));
+    parts.push('<span class="hl" data-p="' + esc(p.phrase) + '">' + esc(p.phrase) + '</span>');
+    cursor = p.end;
+  });
+  parts.push(wrapWords(en.slice(cursor)));
+  return parts.join('');
+}
+
+const list = document.getElementById('list');
+corpus.forEach(item => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'c' + item.n;
+  card.innerHTML =
+    '<div class="num">' + String(item.n).padStart(2,'0') + ' / ' + corpus.length + '</div>' +
+    '<div class="en">' + buildEn(item.en, item.hi) + '</div>' +
+    '<div class="cn">' + esc(item.cn) + '</div>' +
+    '<button class="play">▶ 播放整句</button>';
+  card.querySelector('.play').addEventListener('click', () => speak(item.en));
+  card.querySelectorAll('.w').forEach(w => {
+    w.addEventListener('click', () => speak(w.textContent.replace(/[^A-Za-z'\-]/g,''), 0.68));
+  });
+  card.querySelectorAll('.hl').forEach(h => {
+    const key = h.getAttribute('data-p');
+    const found = item.hi.find(x => x[0] === key);
+    h.addEventListener('click', () => {
+      showTip(key, ' ' + (found ? found[1] : ''));
+      speak(key, 0.7);
     });
-    box.innerHTML = `
-      <div class="en-text">${enHtml}</div>
-      <div class="cn-text">${item.cn}</div>
-      <button class="play-btn">播放句子（跟读）</button>
-    `;
-    wrap.appendChild(box);
-    // 句子播放按钮
-    box.querySelector(".play-btn").onclick = () => playSentence(item.en);
   });
-  // 点击单词：查词 + 读单词
-  document.querySelectorAll(".word").forEach(el => {
-    el.onclick = () => {
-      const word = el.dataset.word;
-      showDict(word);
-      const voice = new SpeechSynthesisUtterance(word);
-      voice.lang = "en-US";
-      speechSynthesis.speak(voice);
-    };
-  });
+  list.appendChild(card);
+});
+
+// 背景：两张图 12 秒交叉淡入
+let whichA = true;
+const autoBg = setInterval(() => {
+  whichA = !whichA;
+  document.getElementById('bgA').classList.toggle('bg2', false);
+  document.getElementById('bgA').style.opacity = whichA ? 1 : 0;
+  document.getElementById('bgB').style.opacity = whichA ? 0 : 1;
+}, 12000);
+document.getElementById('bgB').style.opacity = 0;
+
+// 按钮
+const btnCn = document.getElementById('btnCn');
+let hideCn = false;
+btnCn.addEventListener('click', () => {
+  hideCn = !hideCn;
+  document.querySelectorAll('.cn').forEach(c => c.classList.toggle('hidden', hideCn));
+  btnCn.textContent = hideCn ? '显示中文' : '隐藏中文';
+  btnCn.classList.toggle('off', hideCn);
+});
+
+const btnBg = document.getElementById('btnBg');
+btnBg.addEventListener('click', () => {
+  clearInterval(autoBg);
+  whichA = !whichA;
+  document.getElementById('bgA').style.opacity = whichA ? 1 : 0;
+  document.getElementById('bgB').style.opacity = whichA ? 0 : 1;
+  btnBg.textContent = whichA ? '背景：雪林' : '背景：雪地暖阳';
+});
+
+const btnSlow = document.getElementById('btnSlow');
+btnSlow.addEventListener('click', () => {
+  slow = !slow;
+  btnSlow.textContent = slow ? '常速' : '慢速';
+  btnSlow.classList.toggle('off', slow);
+});
+
+let playing = false, playIdx = 0;
+const btnAll = document.getElementById('btnAll');
+function clearPlaying(){
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.remove('playing'); });
 }
-function showDict(word) {
-  if (dict[word]) {
-    wName.innerText = word;
-    wPh.innerText = `音标：${dict[word].phonetic}`;
-    wMean.innerText = `释义：${dict[word].mean}`;
-  } else {
-    wName.innerText = word;
-    wPh.innerText = "音标：暂无";
-    wMean.innerText = "释义：暂无本地词条";
+function playAt(i){
+  if(!playing) return;
+  playIdx = i % corpus.length;
+  clearPlaying();
+  const card = document.getElementById('c' + corpus[playIdx].n);
+  if(card){
+    card.classList.add('playing');
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
-  tip.style.display = "block";
+  speak(corpus[playIdx].en, null, function(){
+    if(!playing) return;
+    setTimeout(function(){ playAt(playIdx + 1); }, 420);
+  });
 }
-document.querySelector(".tip-close").onclick = () => tip.style.display = "none";
-window.onclick = (e) => {
-  if(e.target === tip) tip.style.display = "none";
-};
-renderList();
+btnAll.addEventListener('click', function(){
+  if(playing){
+    playing = false;
+    speechSynthesis.cancel();
+    clearPlaying();
+    btnAll.textContent = '▶ 播放全文';
+    btnAll.classList.remove('on');
+    return;
+  }
+  playing = true;
+  btnAll.textContent = '⏸ 停止播放';
+  btnAll.classList.add('on');
+  playAt(0);
+});
+/* 已锁定默认美式发音，不再提供切换 */
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.w') && !e.target.closest('.hl')) return;
+});
 </script>
 </body>
 </html>
